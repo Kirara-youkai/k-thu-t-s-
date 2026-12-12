@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tuyên truyền pháp luật game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+
+  <!-- Giao diện khi đang chơi -->
+  <div id="hud" hidden>
+    <button class="hud-menu" data-action="menu">Menu</button>
+    <div id="hint"></div>
+  </div>
+
+  <!-- Bảng nhiệm vụ (góc trên bên trái) -->
+  <aside id="quest" hidden></aside>
+
+  <div id="prompt" hidden>Nhấn <kbd>F</kbd> <span id="prompt-text">để ngồi vào bàn học</span></div>
+
+  <!-- Tờ giấy thi giữa kì (cảnh lớp học) -->
+  <div id="paper-screen" hidden></div>
+
+  <!-- Bảng chọn địa điểm khi bước ra cửa -->
+  <div id="travel" hidden></div>
+  <div id="bike" hidden></div>
+  <div id="mil" hidden></div>
+
+  <!-- Chấm giữa màn hình khi đi lại trong trường học (để ngắm con mèo) -->
+  <div id="crosshair" hidden></div>
+
+  <!-- Màn hình đen: chuyển ngày, thi giữa kì... -->
+  <div id="fade"><p id="fade-text"></p></div>
+
+  <!-- Màn hình ending -->
+  <section id="ending-screen" hidden>
+    <div class="end-box">
+      <div class="end-tag"></div>
+      <h2 class="end-name"></h2>
+      <p class="end-text"></p>
+      <img class="end-cert" alt="Giấy khen" hidden>
+      <button type="button" class="end-btn">Về menu</button>
+    </div>
+  </section>
+
+  <!-- Màn hình laptop: giao diện Zalo mô phỏng nằm trong này -->
+  <div id="laptop-screen"><div id="desktop-os"></div></div>
+
+  <!-- Vở ghi bài: hiện đè lên trang vở 3D khi bấm E -->
+  <div id="notebook-screen"><div id="notebook-ui"></div></div>
+
+  <!-- Nút chuyển giữa laptop và vở (cũng bấm E được) -->
+  <button id="switch-btn" type="button" hidden><kbd>E</kbd><span></span></button>
+
+  <!-- Các màn hình menu -->
+  <div id="overlay">
+
+    <section id="menu" class="screen">
+      <h1 class="title">Homework simulator</h1>
+      <nav class="buttons">
+        <button data-action="play">Game play</button>
+        <button data-action="handbook">Cẩm nang</button>
+        <button data-action="ending">Ending</button>
+        <button data-action="settings">Setting</button>
+        <button data-action="credits">Credit</button>
+      </nav>
+    </section>
+
+    <!-- Chọn kiến thức: bấm Game play sẽ hiện màn hình này, chọn lớp xong mới vào game -->
+    <section id="grade" class="screen" hidden>
+      <h2 class="heading">Chọn lớp phù hợp với bản thân nhé!</h2>
+      <p class="note">Các câu được đưa ra trong game sẽ được đưa ra đúng nội dung của lớp bạn đang học</p>
+      <nav class="buttons">
+        <button data-action="pick-grade" data-grade="10">lớp 10</button>
+        <button data-action="pick-grade" data-grade="11">lớp 11</button>
+        <button data-action="pick-grade" data-grade="12">lớp 12</button>
+        <button data-action="back">Quay lại</button>
+      </nav>
+    </section>
+
+    <!-- Đã có tiến trình đang dở: tiếp tục hay chơi lại -->
+    <section id="resume" class="screen" hidden>
+      <h2 class="heading">Tiếp tục hành trình?</h2>
+      <p class="note" id="resume-info"></p>
+      <nav class="buttons">
+        <button data-action="continue">Tiếp tục</button>
+        <button data-action="reset">Reset (chơi lại từ đầu)</button>
+        <button data-action="back">Quay lại</button>
+      </nav>
+    </section>
+
+    <!-- Đặt tên nhân vật chính (lần đầu hoặc sau khi reset) -->
+    <section id="naming" class="screen" hidden>
+      <h2 class="heading">Đặt tên cho nhân vật chính</h2>
+      <p class="note">Tên này sẽ xuất hiện trong Zalo, bài kiểm tra và bảng điểm.</p>
+      <div class="field">
+        <input id="player-name" type="text" maxlength="24" placeholder="Nhập tên của bạn..." autocomplete="off">
+        <p id="name-error" class="name-error" hidden>Bạn hãy nhập tên nhân vật nhé.</p>
+      </div>
+      <nav class="buttons">
+        <button data-action="confirm-name">Bắt đầu</button>
+        <button data-action="grade-back">Quay lại</button>
+      </nav>
+    </section>
+
+    <section id="settings" class="screen" hidden>
+      <h2 class="heading">Setting</h2>
+      <div class="field">
+        <label for="volume">Âm lượng <output id="volume-value">60%</output></label>
+        <input id="volume" type="range" min="0" max="100" step="1" value="60">
+      </div>
+      <nav class="buttons">
+        <button data-action="back">Quay lại</button>
+      </nav>
+    </section>
+
+    <section id="credits" class="screen" hidden>
+      <h2 class="heading">Credit</h2>
+      <dl class="credits">
+        <dt>Game</dt><dd>Home work simulator</dd>
+        <dt>Ý tưởng và lập trình</dt><dd>Vương Tuấn Huy</dd>
+        <dt>Công nghệ</dt><dd>Three.js, Vite</dd>
+        <dt>Âm thanh</dt><dd>Tạo bằng Web Audio API</dd>
+      </dl>
+      <nav class="buttons">
+        <button data-action="back">Quay lại</button>
+      </nav>
+    </section>
+
+    <!-- Cẩm nang: tính năng sẽ được thêm sau -->
+    <section id="handbook" class="screen" hidden>
+      <h2 class="heading">Cẩm nang</h2>
+      <p class="note">Tính năng này đang được phát triển và sẽ được thêm vào sau.</p>
+      <nav class="buttons">
+        <button data-action="back">Quay lại</button>
+      </nav>
+    </section>
+
+    <section id="ending" class="screen" hidden>
+      <h2 class="heading">Ending</h2>
+      <p class="note">Các kết thúc bạn đã mở khóa.</p>
+      <ul id="ending-list" class="ending-list"></ul>
+      <nav class="buttons">
+        <button data-action="back">Quay lại</button>
+      </nav>
+    </section>
+
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

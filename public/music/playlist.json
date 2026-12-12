@@ -1,0 +1,9 @@
+{
+  "_huong_dan": "Muốn thêm / đổi nhạc: chép file mp3 vào thư mục public/music/ rồi thêm 1 dòng vào đúng mục (home = ở nhà, school = trường học). title là tên hiện trên đĩa nhạc, artist hiện sau chữ 'by:'. Mục nào có nhiều bài thì phát lần lượt; chỉ có 1 bài thì lặp lại. Bỏ trống title thì lấy theo tên file.",
+  "home": [
+    { "file": "nha.mp3", "title": "ở nhà", "artist": "claude" }
+  ],
+  "school": [
+    { "file": "truonghoc.mp3", "title": "trường học", "artist": "claude" }
+  ]
+}
