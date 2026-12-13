@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>tuyên truyền pháp luật game</title>
+  <title>LIFE CHAPTERS · Năm học mới</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Patrick+Hand&display=swap" rel="stylesheet">
@@ -33,6 +33,9 @@
   <!-- Chấm giữa màn hình khi đi lại trong trường học (để ngắm con mèo) -->
   <div id="crosshair" hidden></div>
 
+  <!-- Khung hội thoại nhân vật phong cách Undertale -->
+  <div id="dialog-ui" hidden></div>
+
   <!-- Màn hình đen: chuyển ngày, thi giữa kì... -->
   <div id="fade"><p id="fade-text"></p></div>
 
@@ -42,6 +45,7 @@
       <div class="end-tag"></div>
       <h2 class="end-name"></h2>
       <p class="end-text"></p>
+      <p class="end-summary" hidden></p>
       <img class="end-cert" alt="Giấy khen" hidden>
       <button type="button" class="end-btn">Về menu</button>
     </div>
@@ -60,7 +64,7 @@
   <div id="overlay">
 
     <section id="menu" class="screen">
-      <h1 class="title">Homework simulator</h1>
+      <h1 class="title">LIFE CHAPTERS</h1>
       <nav class="buttons">
         <button data-action="play">Game play</button>
         <button data-action="handbook">Cẩm nang</button>
@@ -121,7 +125,7 @@
     <section id="credits" class="screen" hidden>
       <h2 class="heading">Credit</h2>
       <dl class="credits">
-        <dt>Game</dt><dd>Home work simulator</dd>
+        <dt>Game</dt><dd>LIFE CHAPTERS · Năm học mới</dd>
         <dt>Ý tưởng và lập trình</dt><dd>Vương Tuấn Huy</dd>
         <dt>Công nghệ</dt><dd>Three.js, Vite</dd>
         <dt>Âm thanh</dt><dd>Tạo bằng Web Audio API</dd>
