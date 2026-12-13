@@ -281,11 +281,19 @@ addEventListener('keydown', (e) => {
 });
 switchBtn.addEventListener('click', switchView);
 standBtn.addEventListener('click', leaveLaptop);
-peInteractBtn.addEventListener('click', triggerInteract);
+if (peInteractBtn) {
+  peInteractBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    triggerInteract();
+  });
+}
 addEventListener('resize', () => {
+  refreshTouchCache();
   if (state === 'laptop') placeScreen();
   else if (state === 'notebook') placeNotebook();
 });
+addEventListener('orientationchange', refreshTouchCache);
 
 function resetLaptopUI() {
   tween = null;
@@ -808,31 +816,50 @@ const detectTouchDevice = () =>
   (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
   (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) <= 1024);
 
-const isPEActive = () => {
-  const m = getControlMode();
-  return m === 'pe' || (m === 'auto' && detectTouchDevice());
-};
+let cachedControlMode = getControlMode();
+let cachedTouchDevice = detectTouchDevice();
+function refreshTouchCache() {
+  cachedControlMode = getControlMode();
+  cachedTouchDevice = detectTouchDevice();
+}
+const isPEActive = () => cachedControlMode === 'pe' || (cachedControlMode === 'auto' && cachedTouchDevice);
 
 let peSprintOn = false;
+let lookPointerId = null, lookLastX = 0, lookLastY = 0;
 function resetPEInputs() {
   peSprintOn = false;
+  lookPointerId = null;
   if (peSprintBtn) peSprintBtn.classList.remove('active');
   if (peJoyStickEl) peJoyStickEl.style.transform = '';
   player.setVirtualMove(0, 0);
   player.setVirtualSprint(false);
 }
 
+let lastPE = null, lastPortrait = null, lastCanShow = null, lastStand = null;
 function updatePEUI() {
   const pe = isPEActive();
-  document.body.classList.toggle('pe-mode', pe);
-  player.setTouchMode(pe);
-  const portraitBlock = pe && detectTouchDevice() && innerHeight > innerWidth;
-  if (rotateLockEl) rotateLockEl.hidden = !portraitBlock;
+  if (pe !== lastPE) {
+    lastPE = pe;
+    document.body.classList.toggle('pe-mode', pe);
+    player.setTouchMode(pe);
+  }
+  const portraitBlock = pe && cachedTouchDevice && innerHeight > innerWidth;
+  if (portraitBlock !== lastPortrait) {
+    lastPortrait = portraitBlock;
+    if (rotateLockEl) rotateLockEl.hidden = !portraitBlock;
+  }
 
   const canShowControls = pe && state === 'playing' && !dialog.isOpen() && !travel.isOpen() && !bike.isOpen() && !millionaire.isOpen() && endingEl.hidden;
-  if (peControlsEl) peControlsEl.hidden = !canShowControls;
-  if (!canShowControls) resetPEInputs();
-  if (standBtn) standBtn.hidden = !(pe && (state === 'laptop' || state === 'notebook'));
+  if (canShowControls !== lastCanShow) {
+    lastCanShow = canShowControls;
+    if (peControlsEl) peControlsEl.hidden = !canShowControls;
+    if (!canShowControls) resetPEInputs();
+  }
+  const showStand = !!(pe && (state === 'laptop' || state === 'notebook'));
+  if (showStand !== lastStand) {
+    lastStand = showStand;
+    if (standBtn) standBtn.hidden = !showStand;
+  }
 }
 
 // Joystick ảo bên trái
@@ -883,12 +910,18 @@ if (peSprintBtn) {
   });
 }
 
-// Vuốt nửa phải màn hình (trên canvas 3D) để xoay góc nhìn ở chế độ PE
-let lookPointerId = null, lookLastX = 0, lookLastY = 0;
+// Vuốt màn hình (trên canvas 3D) để xoay góc nhìn mượt ở chế độ PE
+renderer.domElement.addEventListener('touchstart', (e) => {
+  if (isPEActive() && state === 'playing') e.preventDefault();
+}, { passive: false });
+renderer.domElement.addEventListener('touchmove', (e) => {
+  if (isPEActive() && state === 'playing') e.preventDefault();
+}, { passive: false });
 renderer.domElement.addEventListener('pointerdown', (e) => {
   if (!isPEActive() || state !== 'playing') return;
-  if (e.pointerType === 'mouse' && getControlMode() !== 'pe') return;
+  if (e.pointerType === 'mouse' && cachedControlMode !== 'pe') return;
   if (lookPointerId !== null) return;
+  e.preventDefault();
   lookPointerId = e.pointerId;
   lookLastX = e.clientX;
   lookLastY = e.clientY;
@@ -896,9 +929,24 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
 });
 renderer.domElement.addEventListener('pointermove', (e) => {
   if (e.pointerId !== lookPointerId) return;
-  player.addLookDelta(e.clientX - lookLastX, e.clientY - lookLastY);
-  lookLastX = e.clientX;
-  lookLastY = e.clientY;
+  if (!isPEActive() || state !== 'playing') { lookPointerId = null; return; }
+  e.preventDefault();
+  const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+  if (events && events.length) {
+    for (const ev of events) {
+      const dx = ev.clientX - lookLastX;
+      const dy = ev.clientY - lookLastY;
+      lookLastX = ev.clientX;
+      lookLastY = ev.clientY;
+      if (Math.abs(dx) < 160 && Math.abs(dy) < 160) player.addLookDelta(dx, dy);
+    }
+  } else {
+    const dx = e.clientX - lookLastX;
+    const dy = e.clientY - lookLastY;
+    lookLastX = e.clientX;
+    lookLastY = e.clientY;
+    if (Math.abs(dx) < 160 && Math.abs(dy) < 160) player.addLookDelta(dx, dy);
+  }
 });
 const endLook = (e) => { if (e.pointerId === lookPointerId) lookPointerId = null; };
 renderer.domElement.addEventListener('pointerup', endLook);
@@ -1046,7 +1094,7 @@ const ui = createUI({
   onReset() { story.resetAll(); },
   onNewGame({ grade, name }) { enterGame(); story.startNew({ grade, name }); },
   onMenu: backToMenu,
-  onControlModeChange() { updatePEUI(); },
+  onControlModeChange() { refreshTouchCache(); updatePEUI(); },
 });
 endingEl.querySelector('.end-btn').addEventListener('click', () => { backToMenu(); ui.show('menu'); });
 
@@ -1107,8 +1155,11 @@ function loop() {
 
   updatePEUI();
   if (peInteractBtn) {
-    peInteractBtn.hidden = promptEl.hidden;
-    if (!promptEl.hidden) peInteractBtn.textContent = 'F · ' + promptText.textContent.replace(/^để\s+/i, '');
+    if (peInteractBtn.hidden !== promptEl.hidden) peInteractBtn.hidden = promptEl.hidden;
+    if (!promptEl.hidden) {
+      const label = 'F · ' + promptText.textContent.replace(/^để\s+/i, '');
+      if (peInteractBtn.textContent !== label) peInteractBtn.textContent = label;
+    }
   }
 
   if (millionaire.isOpen()) millionaire.update(dt);

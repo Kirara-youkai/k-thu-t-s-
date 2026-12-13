@@ -480,7 +480,7 @@ export function createDialogBox(root) {
   }, true);
 
   async function say(lines, { keepOpen = false } = {}) {
-    const arr = Array.isArray(lines) ? lines : [lines];
+    const arr = (Array.isArray(lines) ? lines : lines ? [lines] : []).filter(Boolean);
     if (!arr.length) return;
     openBox();
     for (const raw of arr) {

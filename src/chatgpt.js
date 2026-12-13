@@ -6,6 +6,7 @@ import {
 import { getQuizBank, ESSAY_BANK } from './examsystem.js';
 import { getPhotos, subscribePhotos, makeImgElement, photoTitle } from './images.js';
 import { MEME } from './dialogue.js';
+import { getCopiedQuestion, subscribeClipboard } from './exam.js';
 
 const STORE_KEY = 'game3d.ai-simulation.v1';
 const DEFAULT_PROGRESS = {
@@ -168,6 +169,7 @@ export function createChatGPT(onExit = () => {}) {
       <section class="cg-messages"><div class="cg-welcome"><div class="cg-mark">✳</div><h2>Mình có thể giúp gì cho bạn?</h2><p>Chọn cách AI hỗ trợ ở phía trên, sau đó nhập đầy đủ câu hỏi nhé.</p></div></section>
       <div class="cg-attach-chip" hidden></div>
       <div class="cg-photo-picker" hidden></div>
+      <div class="cg-paste-row"><button type="button" class="cg-paste-btn">📋 Dán câu hỏi vừa sao chép</button></div>
       <form class="cg-compose"><button type="button" class="cg-attach" title="Đính kèm ảnh từ album">📎</button><input placeholder="Nhắn tin cho AI mô phỏng..." autocomplete="off"><button class="cg-send">➤</button></form>
       <small class="cg-note">AI mô phỏng trong trò chơi · Nội dung phản hồi có thể được cố ý thay đổi theo kịch bản.</small>
     </div>
@@ -180,10 +182,19 @@ export function createChatGPT(onExit = () => {}) {
   const form = $('.cg-compose'), input = form.querySelector('input');
   const sendButton = form.querySelector('.cg-send');
   const attachBtn = form.querySelector('.cg-attach');
+  const pasteBtn = $('.cg-paste-btn');
   const chipEl = $('.cg-attach-chip'), pickerEl = $('.cg-photo-picker');
   let attached = null; // id ảnh đang đính kèm
 
   // Người chơi phải chọn cách hỗ trợ trước khi được gửi tin nhắn.
+  function refreshPasteBtn() {
+    if (!pasteBtn) return;
+    const hasCopied = !!getCopiedQuestion();
+    pasteBtn.disabled = isBasicLocked();
+    pasteBtn.classList.toggle('ready', hasCopied);
+    pasteBtn.textContent = hasCopied ? '📋 Dán câu hỏi vừa sao chép' : '📋 Dán câu hỏi vừa sao chép';
+    pasteBtn.title = hasCopied ? getCopiedQuestion() : 'Sao chép câu hỏi ở app Kiểm tra online rồi bấm vào đây';
+  }
   function setChatLocked(locked) {
     input.disabled = locked;
     sendButton.disabled = locked;
@@ -192,6 +203,7 @@ export function createChatGPT(onExit = () => {}) {
       ? 'Mình nên suy nghĩ và lựa chọn như nào đây...'
       : 'Nhắn tin cho AI mô phỏng...';
     form.classList.toggle('cg-compose-locked', locked);
+    refreshPasteBtn();
   }
 
   let mode = null;
@@ -382,8 +394,8 @@ export function createChatGPT(onExit = () => {}) {
     }
     const detectedSubject = detectSubject(value);
     const essay = detectedSubject === 'essay' ? findEssay(value) : null;
-    const question = detectedSubject === 'math' || detectedSubject === 'english'
-      ? findQuestion(value, detectedSubject)
+    const question = !essay
+      ? (findQuestion(value, detectedSubject) || findQuestion(value))
       : null;
     if (!essay && !question) {
       addMessage('Mình chưa tìm thấy câu hỏi phù hợp trong ngân hàng hiện tại. Bạn thử gửi nguyên văn đề bài hoặc thêm từ khóa đặc trưng nhé.');
@@ -498,12 +510,42 @@ export function createChatGPT(onExit = () => {}) {
     handleQuestion(value);
   });
 
+  if (pasteBtn) {
+    pasteBtn.addEventListener('click', async () => {
+      if (isBasicLocked()) return;
+      let text = getCopiedQuestion();
+      if (!text && navigator.clipboard && navigator.clipboard.readText) {
+        try { text = (await navigator.clipboard.readText()).trim(); } catch {}
+      }
+      if (!text) {
+        const welcome = messages.querySelector('.cg-welcome');
+        if (welcome) welcome.remove();
+        addMessage('Bạn chưa sao chép câu hỏi nào. Hãy mở app Kiểm tra online và bấm nút 📋 ở bên phải câu hỏi trước nhé.');
+        return;
+      }
+      input.value = text;
+      if (!mode) {
+        const welcome = messages.querySelector('.cg-welcome');
+        if (welcome) welcome.remove();
+        addMessage('Đã dán câu hỏi vào ô nhập! Hãy chọn một cách AI hỗ trợ ở phía trên rồi nhấn gửi ➤ nhé.');
+        renderChoices();
+      } else {
+        input.focus();
+      }
+    });
+  }
+  const unsubClipboard = subscribeClipboard(() => {
+    if (!el.isConnected) { unsubClipboard(); return; }
+    refreshPasteBtn();
+  });
+
   function resetOnOpen() {
     // Mỗi lần mở ứng dụng: bản Basic hỏi thẳng (hoặc bị khóa nếu hết lượt);
     // bản đã nâng cấp phải chọn lại 1 trong 3 cách hỗ trợ; lựa chọn 1 không mở quyền chat.
     currentSessionCount = 0;
     accessPlan = null;
     applyAccess();
+    refreshPasteBtn();
   }
   const unsubscribe = subscribe(() => {
     if (!el.isConnected) { unsubscribe(); return; }

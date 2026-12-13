@@ -286,7 +286,7 @@ export function createHouse(scene, { roomColliders }) {
     leaf.position.set(x, y0 + 0.55, z); leaf.scale.y = 1.32; leaf.castShadow = true; g.add(leaf);
     if (y0 === 0) solid(x, z, 0.32, 0.32, 1.0);
   };
-  plant(-1.0, 3.2); plant(4.15, 6.08);
+  plant(-1.0, 3.2); plant(2.3, 2.35);
 
   const clockTex = canvasTex(128, 128, (c, w) => {
     c.fillStyle = '#fff'; c.beginPath(); c.arc(w / 2, w / 2, 58, 0, Math.PI * 2); c.fill();

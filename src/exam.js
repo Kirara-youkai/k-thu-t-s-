@@ -14,6 +14,19 @@ const keyOf = (grade) => 'game3d.exam.g' + grade;
 const artKeyOf = (grade) => 'game3d.exam.art.g' + grade;
 let currentGrade = DEFAULT_GRADE;
 
+// Bộ nhớ tạm sao chép câu hỏi để dán nhanh sang ChatGPT
+let copiedQuestion = '';
+const clipboardListeners = new Set();
+export const getCopiedQuestion = () => copiedQuestion;
+export function setCopiedQuestion(text) {
+  copiedQuestion = String(text || '').trim();
+  clipboardListeners.forEach((fn) => fn(copiedQuestion));
+}
+export function subscribeClipboard(fn) {
+  clipboardListeners.add(fn);
+  return () => clipboardListeners.delete(fn);
+}
+
 // Danh sách 4 môn học
 export const SUBJECTS = [
   { id: 'math', name: 'Toán', icon: '🧮', type: 'choice' },
@@ -167,6 +180,7 @@ export function createExam() {
       <div class="ko-lockpanel" hidden><div class="ko-lockicon">🔒</div><b>Môn này chưa được giao bài</b><p>Hãy kiểm tra tin nhắn trên Zalo để xem thầy cô có giao bài mới không nhé.</p></div>
       <div class="ko-body"></div>
     </section>
+    <div class="ko-toast" hidden></div>
     <div class="ko-modal"></div>`;
 
   const $ = (s) => el.querySelector(s);
@@ -177,7 +191,36 @@ export function createExam() {
   const bannerEl = $('.ko-banner');
   const bodyEl = $('.ko-body');
   const lockEl = $('.ko-lockpanel');
+  const toastEl = $('.ko-toast');
   const modalEl = $('.ko-modal');
+
+  const CLIPBOARD_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/></svg>';
+  let toastTimer = null;
+  function copyQuestionText(text, btn) {
+    setCopiedQuestion(text);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    if (btn) {
+      el.querySelectorAll('.ko-copy.copied').forEach((other) => {
+        if (other !== btn) {
+          other.classList.remove('copied');
+          other.innerHTML = CLIPBOARD_SVG;
+        }
+      });
+      btn.classList.add('copied');
+      btn.innerHTML = '✓ <span>Đã sao chép</span>';
+      clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = CLIPBOARD_SVG;
+      }, 1800);
+    }
+    toastEl.textContent = '✓ Đã sao chép câu hỏi';
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+  }
 
   let current = SUBJECTS[0].id;
   const panels = {};
@@ -280,7 +323,8 @@ export function createExam() {
     panel.innerHTML =
       '<p class="ko-info">Kiến thức lớp ' + currentGrade + '. Đề gồm đúng 20 câu được chọn ngẫu nhiên từ ngân hàng 40 câu. Luôn có 1 câu bắt buộc. Mỗi câu đúng 0,5 điểm.</p>' +
       questions.map((q, qi) =>
-        '<div class="ko-q"><p><b>Câu ' + (qi + 1) + '.</b> ' + esc(q.q) + '</p><div class="ko-opts">' +
+        '<div class="ko-q"><div class="ko-q-head"><p><b>Câu ' + (qi + 1) + '.</b> ' + esc(q.q) + '</p>' +
+        '<button type="button" class="ko-copy" data-copy-q="' + qi + '" title="Sao chép câu hỏi" aria-label="Sao chép câu hỏi">' + CLIPBOARD_SVG + '</button></div><div class="ko-opts">' +
         q.options.map((o, oi) =>
           '<button type="button" class="ko-opt" data-q="' + qi + '" data-o="' + oi + '"><b>' + 'ABCD'[oi] + '</b><span>' + esc(o) + '</span></button>').join('') +
         '</div></div>').join('');
@@ -292,6 +336,13 @@ export function createExam() {
       });
     };
     panel.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('.ko-copy');
+      if (copyBtn) {
+        const qi = Number(copyBtn.dataset.copyQ);
+        const q = questions[qi];
+        if (q) copyQuestionText(q.q, copyBtn);
+        return;
+      }
       const b = e.target.closest('.ko-opt');
       if (!b || store.submitted[s.id]) return;
       const answers = store.answers[s.id] || (store.answers[s.id] = {});
@@ -309,9 +360,12 @@ export function createExam() {
   function buildEssay(s, panel) {
     const topicText = store.generatedEssay?.topic || store.generatedEssay?.title || '';
     panel.innerHTML =
-      '<div class="ko-topic"><b>Đề bài:</b> ' + esc(topicText) + '</div>' +
+      '<div class="ko-topic ko-topic-head"><div><b>Đề bài:</b> ' + esc(topicText) + '</div>' +
+      '<button type="button" class="ko-copy" title="Sao chép câu hỏi" aria-label="Sao chép câu hỏi">' + CLIPBOARD_SVG + '</button></div>' +
       '<textarea class="ko-essay" spellcheck="false" placeholder="Viết bài làm của em ở đây..."></textarea>' +
       '<div class="ko-count"></div>';
+    const copyTopicBtn = panel.querySelector('.ko-copy');
+    if (copyTopicBtn) copyTopicBtn.addEventListener('click', () => copyQuestionText(topicText, copyTopicBtn));
     const area = panel.querySelector('textarea');
     const count = panel.querySelector('.ko-count');
     area.value = store.essay;

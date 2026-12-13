@@ -120,6 +120,10 @@ export const CUTSCENES = {
     { who: 'player', speaker: 'Bạn', role: '6:50 sáng', emotion: 'shock', text: 'Ối! 6 giờ 50 rồi sao?! Sắp trễ tiết 1 mất rồi—phải lấy xe đạp ngoài hiên phi nhanh tới trường thôi!' },
     { who: 'mom', speaker: 'Mẹ', role: 'Ngoài hiên', emotion: 'worried', text: 'Đội mũ bảo hiểm cẩn thận rồi hẵng đi con! Vội nhưng nhớ nhìn đường an toàn đấy!' },
   ],
+  day2Panic655: [
+    { who: 'player', speaker: 'Bạn', role: '6:55 sáng · Trễ giờ!', emotion: 'shock', text: 'Chết rồi, 6 giờ 55 rồi! Hết giờ ngủ nướng thật rồi—bạn hốt hoảng vơ cặp chạy vội ra sân dắt xe đạp phóng hết tốc lực tới trường!' },
+    { who: 'mom', speaker: 'Mẹ', role: 'Ngoài hiên', emotion: 'worried', text: 'Trời ơi sao giờ này mới chạy ra?! Cẩn thận xe cộ ngoài đường đấy con ơi!' },
+  ],
   day2Arrival: ({ won, crashes }) => won
     ? [
         { who: 'teacher', speaker: 'Thầy T', role: 'Cổng trường', emotion: crashes === 0 ? 'happy' : 'normal', text: crashes === 0

@@ -14,7 +14,7 @@ const RUN = 4.2;
 export function createPlayer(camera, domElement, { bounds, colliders = [], spawn = { x: 0.3, z: 1.2 }, sounds = {} }) {
   // Có thể đổi sang không gian khác (nhà -> trường học) bằng setWorld
   let world = { bounds, colliders, spawn };
-  let yaw = 0, pitch = 0, velY = 0;
+  let yaw = 0, pitch = 0, targetYaw = 0, targetPitch = 0, velY = 0;
   let x = spawn.x, z = spawn.z, feet = 0;
   let enabled = false;
   let touchMode = false;
@@ -38,6 +38,8 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
     if (document.pointerLockElement !== domElement) return;
     yaw -= e.movementX * 0.002;
     pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.002));
+    targetYaw = yaw;
+    targetPitch = pitch;
   });
 
   // Chân đang thấp hơn mặt trên của vật nào thì không được đi vào vật đó
@@ -65,6 +67,7 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
       if (!value) {
         for (const k in keys) keys[k] = false;
         vMoveX = 0; vMoveY = 0; vSprint = false; vJumpQueued = false;
+        targetYaw = yaw; targetPitch = pitch;
       }
     },
     setTouchMode(v) { touchMode = !!v; },
@@ -73,8 +76,8 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
     triggerVirtualJump() { if (enabled) vJumpQueued = true; },
     addLookDelta(dx, dy) {
       if (!enabled) return;
-      yaw -= dx * 0.0045;
-      pitch = Math.max(-1.4, Math.min(1.4, pitch - dy * 0.0045));
+      targetYaw -= dx * 0.0048;
+      targetPitch = Math.max(-1.4, Math.min(1.4, targetPitch - dy * 0.0048));
     },
 
     getPosition() { return { x, z, feet }; },
@@ -83,11 +86,13 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
     setPose(px, pz, newYaw = 0, newPitch = 0, newFeet = 0) {
       x = px; z = pz; feet = newFeet; velY = 0;
       yaw = newYaw; pitch = newPitch;
+      targetYaw = yaw; targetPitch = pitch;
     },
 
     reset() {
       x = world.spawn.x; z = world.spawn.z; feet = 0;
-      yaw = world.spawn.yaw || 0; pitch = 0; velY = 0;
+      yaw = world.spawn.yaw || 0; pitch = 0;
+      targetYaw = yaw; targetPitch = 0; velY = 0;
     },
 
     // Chuyển sang không gian khác: { bounds, colliders, spawn: {x, z, yaw?} } rồi đặt người chơi ở điểm xuất phát
@@ -98,6 +103,12 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
 
     update(dt) {
       if (enabled) {
+        const lookBlend = 1 - Math.exp(-42 * dt);
+        if (Math.abs(targetYaw - yaw) > 1e-4) yaw += (targetYaw - yaw) * lookBlend;
+        else yaw = targetYaw;
+        if (Math.abs(targetPitch - pitch) > 1e-4) pitch += (targetPitch - pitch) * lookBlend;
+        else pitch = targetPitch;
+
         const sprinting = !!(keys.ShiftLeft || keys.ShiftRight || vSprint);
         const speed = (sprinting ? RUN : WALK) * dt;
         const kbFwd = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
