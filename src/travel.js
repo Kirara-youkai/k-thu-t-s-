@@ -1,17 +1,25 @@
-// Bảng chọn địa điểm: hiện ra khi người chơi bước ra cửa (nhà hoặc lớp học).
-// Muốn thêm địa điểm mới: thêm một dòng vào LOCATIONS rồi xử lý id đó trong travelTo() ở main.js.
+// Bảng chọn địa điểm: hiện ra khi người chơi bước ra cửa (nhà hoặc cổng trường).
+// Đã ẩn các minigame (đạp xe, ai là triệu phú) khỏi menu di chuyển — minigame được kích hoạt qua cốt truyện & website.
+// Ban đêm: khóa không cho di chuyển đến trường học.
 import { playClick } from './audio.js';
 
 export const LOCATIONS = [
-  { id: 'home', name: 'Nhà', icon: '🏠', desc: 'Căn nhà của bạn' },
-  { id: 'school', name: 'Trường học', icon: '🏫', desc: 'Tòa nhà 5 tầng, lớp 10A7, thư viện, sân bóng, nhà thi đấu, hồ bơi' },
-  { id: 'millionaire', name: 'Ai là triệu phú', icon: '💰', desc: 'Mini game hỏi đáp, mèo MC dẫn chương trình (bản thử)' },
-  { id: 'bike', name: 'Đạp xe đến trường', icon: '🚲', desc: 'Mini game 2 phút (bản thử, sau này gắn vào cốt truyện)' },
+  { id: 'home', name: 'Nhà', icon: '🏠', desc: 'Ngôi nhà 2 tầng của gia đình bạn (số 12)' },
+  { id: 'school', name: 'Trường học', icon: '🏫', desc: 'Tòa B (lớp 10A7 ở tầng 2, phòng thứ 2 từ phải qua), sân bóng, thư viện, nhà thi đấu' },
 ];
+
+const TIME_LABEL = {
+  morning: '☀️ Buổi sáng',
+  evening: '🌇 Chiều tối',
+  night: '🌙 Ban đêm',
+};
 
 export function createTravelMenu(root, { onPick, onCancel }) {
   let current = 'home';
+  let timeOfDay = 'morning';
   let open = false;
+
+  const isLocked = (loc) => timeOfDay === 'night' && loc.id === 'school';
 
   function render() {
     root.textContent = '';
@@ -23,28 +31,32 @@ export function createTravelMenu(root, { onPick, onCancel }) {
     const here = LOCATIONS.find((l) => l.id === current);
     const sub = document.createElement('p');
     sub.className = 'travel-sub';
-    sub.textContent = 'Đang ở: ' + (here ? here.name : '');
+    sub.textContent = `Đang ở: ${here ? here.name : ''} · ${TIME_LABEL[timeOfDay] || TIME_LABEL.morning}`;
     card.append(h, sub);
 
     const list = document.createElement('div');
     list.className = 'travel-list';
     LOCATIONS.filter((l) => l.id !== current).forEach((l, i) => {
+      const locked = isLocked(l);
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'travel-btn';
+      b.className = 'travel-btn' + (locked ? ' locked' : '');
       b.dataset.id = l.id;
+      b.disabled = locked;
       const icon = document.createElement('span');
       icon.className = 'travel-icon';
-      icon.textContent = l.icon;
+      icon.textContent = locked ? '🔒' : l.icon;
       const text = document.createElement('span');
       text.className = 'travel-text';
       const name = document.createElement('b');
-      name.textContent = l.name;
+      name.textContent = locked ? `${l.name} (Đóng cửa ban đêm)` : l.name;
       const desc = document.createElement('small');
-      desc.textContent = l.desc;
+      desc.textContent = locked
+        ? 'Trường học đã đóng cổng vào ban đêm. Hãy quay vào nhà nghỉ ngơi để sang ngày mới!'
+        : l.desc;
       text.append(name, desc);
       const key = document.createElement('kbd');
-      key.textContent = String(i + 1);
+      key.textContent = locked ? '✕' : String(i + 1);
       b.append(icon, text, key);
       list.append(b);
     });
@@ -61,7 +73,7 @@ export function createTravelMenu(root, { onPick, onCancel }) {
 
   root.addEventListener('click', (e) => {
     const b = e.target.closest('.travel-btn');
-    if (!b || !open) return;
+    if (!b || !open || b.disabled) return;
     playClick();
     if (b.dataset.id) onPick(b.dataset.id); else onCancel();
   });
@@ -72,12 +84,18 @@ export function createTravelMenu(root, { onPick, onCancel }) {
     const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (m) {
       const target = LOCATIONS.filter((l) => l.id !== current)[Number(m[1]) - 1];
-      if (target) { playClick(); onPick(target.id); }
+      if (target && !isLocked(target)) { playClick(); onPick(target.id); }
     }
   });
 
   return {
-    show(currentId) { current = currentId; render(); root.hidden = false; open = true; },
+    show(currentId, opts = {}) {
+      current = currentId;
+      timeOfDay = opts.timeOfDay || 'morning';
+      render();
+      root.hidden = false;
+      open = true;
+    },
     hide() { root.hidden = true; open = false; },
     isOpen: () => open,
   };

@@ -143,9 +143,9 @@ export function createClassroom(scene) {
     m.rotation.y = -Math.PI / 2; m.position.set(W / 2 - 0.06, 1.8, z);
     g.add(m);
   };
-  poster('NỘI QUY HỌC SINH', '#1565c0', () => ['1. Đi học đúng giờ', '2. Mặc đồng phục', '3. Giữ trật tự', '4. Tôn trọng thầy cô', '5. Thi cử trung thực', '6. Giữ vệ sinh lớp'], -1.5);
-  poster('BẢNG THI ĐUA', '#2e7d32', () => ['Tổ 1: ★★★★', 'Tổ 2: ★★★', 'Tổ 3: ★★★★★', 'Tổ 4: ★★★', '', 'Lớp ' + className], 0.6);
-  poster('THỜI KHÓA BIỂU', '#ef6c00', () => ['T2: Toán - Văn', 'T3: Anh - Lý', 'T4: Hóa - Sử', 'T5: Văn - Toán', 'T6: Anh - SHL'], 2.7);
+  poster('NỘI QUY HỌC SINH', '#1565c0', () => ['1. Đi học đúng giờ', '2. Tôn trọng thầy cô, bạn bè', '3. Bảo mật thông tin cá nhân', '4. Không cắt ghép ảnh người khác', '5. Thi cử trung thực', '6. Dùng AI hỗ trợ, không ỷ lại'], -1.5);
+  poster('BẢNG THI ĐUA', '#2e7d32', () => ['Tổ 1: ★★★★', 'Tổ 2: ★★★', 'Tổ 3: ★★★★★', 'Tổ 4: ★★★★', '', 'Lớp ' + className + ' (Tầng 2)'], 0.6);
+  poster('CẨM NANG AI HỌC ĐƯỜNG', '#ef6c00', () => ['1. Gợi ý từng bước, tự giải', '2. Kiểm chứng thông tin AI', '3. Không nhập SĐT/mật khẩu', '4. Không để AI viết hộ 100%', '5. Tham gia AI là triệu phú'], 2.7);
 
   // ----- Giá trắng + tủ xanh có bằng khen (tường phải, gần bảng) -----
   const shelfZ = -3.3, shelfX = W / 2 - 0.2;
@@ -204,8 +204,11 @@ export function createClassroom(scene) {
     }
   });
   const curtainMat = std(0xf0e2bd, { roughness: 1 });
+  const winGlassMats = [];
   [-2.4, 1.2].forEach((z) => {
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.5), new THREE.MeshBasicMaterial({ map: sky }));
+    const gMat = new THREE.MeshBasicMaterial({ map: sky });
+    winGlassMats.push(gMat);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.5), gMat);
     glass.rotation.y = Math.PI / 2;
     glass.position.set(-W / 2 + 0.01, 1.75, z);
     g.add(glass);
@@ -245,15 +248,19 @@ export function createClassroom(scene) {
   };
   chair(tdx, tdz - 0.55, -1);
 
-  // ----- Bàn ghế học sinh: bàn gỗ 2 chỗ khung sắt, ghế gỗ rời -----
-  const skin = std(0xf0c9a0), hair = std(0x1f1f24);
-  const shirts = [std(0xffffff), std(0xf1f4f8), std(0xe9f0f6)], trousers = std(0x1f2a44);
+  // ----- Bàn ghế học sinh: bàn gỗ 2 chỗ khung sắt, học sinh thật -----
   const cols = [-2.2, 0, 2.2], rows = [-1.6, -0.3, 1.0, 2.3];
   const localRects = [];
   const addRect = (minX, maxX, minZ, maxZ, top) => localRects.push({ minX, maxX, minZ, maxZ, top });
   addRect(tdx - 0.78, tdx + 0.78, tdz - 0.38, tdz + 0.38, 0.8);                         // bàn giáo viên
   addRect(tdx - 0.22, tdx + 0.22, tdz - 0.78, tdz - 0.32, 0.5);                          // ghế giáo viên
   addRect(shelfX - 0.22, W / 2, shelfZ - 0.5, shelfZ + 0.5, 0.92);                       // tủ xanh + giá
+
+  const seatedStudents = [];
+  const SKINS = [0xf0c9a0, 0xe8b98c, 0xf3cba5, 0xdca97a];
+  const HAIRS = [0x17110d, 0x241a14, 0x101015, 0x35251a];
+  let studIdx = 0;
+
   rows.forEach((rz, ri) => cols.forEach((cx, ci) => {
     addRect(cx - 0.75, cx + 0.75, rz - 0.25, rz + 0.9, 0.77); // bàn + hai ghế
     box(1.5, 0.04, 0.5, woodLight, cx, 0.74, rz, true);               // mặt bàn gỗ
@@ -268,13 +275,30 @@ export function createClassroom(scene) {
     [-0.35, 0.35].forEach((dx, di) => {
       const x = cx + dx;
       chair(x, rz + 0.66, -1);
-      // người chơi ngồi hàng 3, cột giữa, chỗ bên trái
+      // người chơi ngồi hàng 3, cột giữa, chỗ bên trái; chừa vài chỗ trống cho nhóm NPC tự do
       const isPlayer = ri === 2 && ci === 1 && di === 0;
-      if (!isPlayer && (ri + ci + di) % 3 !== 1) {
-        box(0.34, 0.44, 0.2, shirts[(ri + ci + di) % 3], x, 0.8, rz + 0.66);   // áo sơ mi trắng đồng phục
-        box(0.3, 0.2, 0.28, trousers, x, 0.55, rz + 0.62);
-        ball(0.11, skin, x, 1.16, rz + 0.64);
-        ball(0.115, hair, x, 1.19, rz + 0.68);
+      const skip = isPlayer || (ri === 0 && ci === 2 && di === 1) || (ri === 3 && ci === 0 && di === 0);
+      if (!skip && (ri + ci + di) % 3 !== 1) {
+        const k = studIdx++;
+        const girl = k % 2 === 1;
+        const h = createHuman({
+          female: girl,
+          skirt: girl,
+          skin: SKINS[k % SKINS.length],
+          hair: HAIRS[(k * 2) % HAIRS.length],
+          hairStyle: girl ? ['ponytail', 'long', 'bob'][k % 3] : ['short', 'side', 'spiky'][k % 3],
+          shirt: k % 3 === 0 ? 0xffffff : 0xf4f7fb,
+          pants: girl ? 0x25346a : 0x1f2a44,
+          tie: girl ? 0xc62828 : null,
+          collar: true,
+          glasses: k % 4 === 1,
+          height: girl ? 1.59 : 1.69,
+        });
+        h.group.position.set(x, 0, rz + 0.62);
+        h.group.rotation.y = Math.PI; // quay mặt lên bảng (-z)
+        h.setPose('sit', 0.45);
+        g.add(h.group);
+        seatedStudents.push({ h, phase: k * 1.3 });
       }
     });
   }));
@@ -287,6 +311,71 @@ export function createClassroom(scene) {
   teacher.group.rotation.y = -0.2;
   supervisor.add(teacher.group);
   let teacherT = 0;
+
+  // Nhóm nhân vật tương tác trong lớp khi đi lại tự do
+  const freeGroup = new THREE.Group();
+  g.add(freeGroup);
+  const freeNpcs = [];
+  function addFreeNpc(def) {
+    const h = createHuman(def.look);
+    h.group.position.set(def.x, 0, def.z);
+    h.group.rotation.y = def.rotY || 0;
+    if (def.action) h.setAction(def.action);
+    freeGroup.add(h.group);
+    const n = {
+      id: def.id, name: def.name, role: def.role, voice: def.voice || def.id,
+      x: def.x, z: def.z, rotY: def.rotY || 0, baseRotY: def.rotY || 0,
+      defaultAction: def.action || 'idle', human: h,
+      phase: Math.random() * 6, talking: false, lines: def.lines, talked: 0,
+    };
+    freeNpcs.push(n);
+    addRect(def.x - 0.25, def.x + 0.25, def.z - 0.25, def.z + 0.25, 1.8);
+  }
+  addFreeNpc({
+    id: 'teacher', name: 'Thầy T', role: 'GV Toán · Lớp 10A7', voice: 'teacher',
+    x: -0.1, z: -3.25, rotY: 0.05,
+    look: { skin: 0xe3b48a, hair: 0x20150f, hairStyle: 'side', shirt: 0xdfe9f5, pants: 0x2b2f3a, shoes: 0x1a1a1a, tie: 0x3f51b5, collar: true, glasses: true, height: 1.74, longSleeve: true },
+    lines: [
+      'Chào mừng các em đến với Lớp 10A7 trên tầng 2! Thầy đã giao bài kiểm tra đầu năm, nhớ tự suy nghĩ trước rồi mới dùng AI tham khảo nhé.',
+      'Hãy làm chủ kiến thức từ những buổi học đầu tiên để cuối kỳ không bị bỡ ngỡ.',
+    ],
+  });
+  addFreeNpc({
+    id: 'co_h', name: 'Cô H', role: 'GV Ngữ văn · Đoàn trường', voice: 'mai',
+    x: 1.35, z: -3.2, rotY: -0.1,
+    look: { female: true, skirt: true, skin: 0xf0c49a, hair: 0x1e1410, hairStyle: 'bun', shirt: 0xfbe5ea, pants: 0x26324d, collar: true, glasses: true, height: 1.62, longSleeve: true },
+    lines: [
+      'Năm học mới nhiều thử thách thú vị lắm, bài viết Văn cô mong được đọc suy nghĩ thật của chính em.',
+      'Nếu muốn thử sức kiến thức, em xem thông báo "AI là triệu phú" trên website trường nhé.',
+    ],
+  });
+  addFreeNpc({
+    id: 'hung', name: 'Hùng', role: 'Lớp trưởng 10A7', voice: 'hung',
+    x: -1.35, z: -2.75, rotY: 0.35,
+    look: { skin: 0xebb88a, hair: 0x181310, hairStyle: 'short', shirt: 0xf7f9fc, pants: 0x1f2a44, glasses: true, collar: true, height: 1.71 },
+    lines: [
+      'Cậu xem bảng thi đua chưa? Tổ 3 tụi mình đang dẫn đầu đấy!',
+      'Sáng mai đi học đừng ngủ quên nữa nha, Thầy T vừa nhắc cả lớp đấy.',
+    ],
+  });
+  addFreeNpc({
+    id: 'ban_n', name: 'Bạn N', role: 'Bạn cùng lớp 10A7', voice: 'yen',
+    x: -3.25, z: 1.65, rotY: 1.35, action: 'read',
+    look: { female: true, skirt: true, skin: 0xf3cca7, hair: 0x231610, hairStyle: 'ponytail', shirt: 0xf7f9fc, pants: 0x25346a, tie: 0xc62828, collar: true, height: 1.60 },
+    lines: [
+      'Chúc cậu năm học mới thật nhiều niềm vui! Có bài nào khó mình cùng thảo luận nhé.',
+      'Nhớ giữ kín thông tin cá nhân khi đăng ký các trang web lạ đấy.',
+    ],
+  });
+  addFreeNpc({
+    id: 'tuan', name: 'Tuấn', role: 'Bạn thân · Lớp 10A7', voice: 'tuan',
+    x: 3.35, z: 1.2, rotY: -1.25,
+    look: { skin: 0xe9b78a, hair: 0x1e1612, hairStyle: 'spiky', shirt: 0xf6f8fb, pants: 0x1f2a44, collar: true, bag: 0x2c2c34, height: 1.70 },
+    lines: [
+      'Ngồi trong lớp mới rộng rãi thích thật đó M! Lát về mở máy tính xem bài thầy giao nha.',
+      'Có gì khó cứ nhắn Zalo cho tớ, hai đứa cùng trao đổi!',
+    ],
+  });
 
   // ----- Đèn tuýp + quạt trần (2 cái) -----
   const tubeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -334,6 +423,25 @@ export function createClassroom(scene) {
   // Đứng sát cửa sau lớp (x = 3.0, z = D/2) thì bước ra hành lang (về sân trường)
   const atDoor = (p) => Math.abs(p.x - (O.x + 3.0)) < 0.55 && p.z > O.z + D / 2 - 0.1;
 
+  const getNpc = (id) => freeNpcs.find((n) => n.id === id) || null;
+  function setNpcState(id, opts = {}) {
+    const n = getNpc(id);
+    if (!n) return;
+    if ('visible' in opts) n.human.group.visible = !!opts.visible;
+    if ('rotY' in opts) n.rotY = opts.rotY;
+    if ('action' in opts) n.human.setAction(opts.action || n.defaultAction);
+    if ('marker' in opts) n.human.setMarker(opts.marker);
+  }
+  function resetNpcStates() {
+    freeNpcs.forEach((n) => {
+      n.rotY = n.baseRotY;
+      n.human.group.visible = true;
+      n.human.setBodyYaw(n.baseRotY);
+      n.human.setAction(n.defaultAction);
+      n.human.setMarker(null);
+    });
+  }
+
   const redrawAll = () => labels.forEach((t) => t.userData.redraw());
   return {
     group: g,
@@ -348,8 +456,64 @@ export function createClassroom(scene) {
     // Đổi tên lớp (ví dụ '10A7', '11A7', '12A7'): bảng, TV, biển cửa, bảng thi đua vẽ lại
     setClassName(name) { if (name === className) return; className = name; redrawAll(); },
     // 'exam': thi giữa kì (có giám thị, bảng ghi đề thi). 'free': đi lại tự do (không giám thị, bảng ghi tên lớp)
-    setMode(m) { supervisor.visible = m === 'exam'; if (m !== mode) { mode = m; redrawAll(); } },
+    setMode(m) { supervisor.visible = m === 'exam'; freeGroup.visible = m === 'free'; if (m !== mode) { mode = m; redrawAll(); } },
     setVisible(v) { g.visible = v; },
-    update(dt) { if (g.visible) { fans.forEach((f) => { f.rotation.y += dt * 4; }); teacherT += dt; if (supervisor.visible) teacher.update(teacherT, { phase: 2 }); } },
+    npcs: freeNpcs,
+    getNpc,
+    setNpcState,
+    resetNpcStates,
+    nearestNpc(p, maxD = 2.0) {
+      if (mode !== 'free') return null;
+      let best = null, bd = maxD;
+      const lx = p.x - O.x, lz = p.z - O.z;
+      freeNpcs.forEach((n) => {
+        if (!n.human.group.visible) return;
+        const d = Math.hypot(lx - n.x, lz - n.z);
+        if (d < bd) { bd = d; best = n; }
+      });
+      return best;
+    },
+    talk(n) { n.talked = (n.talked || 0) + 1; return n.lines[(n.talked - 1) % n.lines.length]; },
+    setTimeOfDay(period = 'morning') {
+      const hex = period === 'night' ? 0x283757 : period === 'evening' ? 0xffb88c : 0xffffff;
+      winGlassMats.forEach((m) => m.color.setHex(hex));
+    },
+    update(dt, playerPos) {
+      if (!g.visible) return;
+      fans.forEach((f) => { f.rotation.y += dt * 4; });
+      teacherT += dt;
+      if (supervisor.visible) teacher.update(teacherT, { phase: 2 });
+      seatedStudents.forEach((s) => {
+        s.h.update(teacherT, { phase: s.phase });
+        s.h.holding = true;
+        s.h.arms[1].shoulder.rotation.x = -0.58;
+        s.h.arms[1].elbow.rotation.x = -0.95;
+        s.h.arms[-1].shoulder.rotation.x = -0.55;
+        s.h.arms[-1].elbow.rotation.x = -0.95;
+      });
+      if (freeGroup.visible) {
+        freeNpcs.forEach((n) => {
+          if (!n.human.group.visible) return;
+          let look = 0;
+          let bodyYaw = n.rotY;
+          if (playerPos) {
+            const dx = (playerPos.x - O.x) - n.x, dz = (playerPos.z - O.z) - n.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist < 3.6) {
+              const toPlayer = Math.atan2(dx, dz);
+              if (n.talking || dist < 2.2) {
+                bodyYaw = toPlayer;
+              } else {
+                let a = toPlayer - n.rotY;
+                a = Math.atan2(Math.sin(a), Math.cos(a));
+                look = Math.max(-0.85, Math.min(0.85, a));
+              }
+            }
+          }
+          n.human.setBodyYaw(bodyYaw);
+          n.human.update(teacherT, { lookYaw: look, phase: n.phase });
+        });
+      }
+    },
   };
 }

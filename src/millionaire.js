@@ -208,8 +208,14 @@ export function createMillionaire(scene, root, { camera, onExit = () => {} }) {
     b.append(el('b', null, L + ':'), el('span'));
     answers.append(b); return b;
   });
+  const lifelines = el('div', 'mil-lifelines');
+  const ll5050 = el('button', 'mil-life', '⚖️ 50:50'); ll5050.type = 'button';
+  const llFriend = el('button', 'mil-life', '📞 Hỏi người thân'); llFriend.type = 'button';
+  const llAI = el('button', 'mil-life', '🤖 Hỏi AI mô phỏng'); llAI.type = 'button';
+  lifelines.append(ll5050, llFriend, llAI);
+  const lifeTip = el('p', 'mil-lifetip'); lifeTip.hidden = true;
   const topRow = el('div', 'mil-toprow'); topRow.append(timerBox, qBox);
-  hud.append(topRow, answers);
+  hud.append(lifelines, lifeTip, topRow, answers);
   const ladder = el('ul', 'mil-ladder'); ladder.hidden = true;
   const endCard = el('div', 'mil-end'); endCard.hidden = true;
   root.append(blackout, flash, shock, ladder, bubble, hud, exitBtn, endCard);
@@ -218,6 +224,8 @@ export function createMillionaire(scene, root, { camera, onExit = () => {} }) {
   let open = false, token = 0, phase = 'idle'; // idle | intro | ask | locked | reveal | over
   let qs = [], prizes = [], qi = 0, timeLeft = 0, lastTickSec = -1, chosen = -1, correct = 0;
   let lastResult = null, timeUp = false;
+  let usedLife = { fifty: false, friend: false, ai: false };
+  let eliminated = new Set();
   let shake = 0, popT = 9, jump = 0, clock = 0;
   const audios = {};
   for (const [k, url] of Object.entries(FILES)) { const a = new Audio(url); a.preload = 'auto'; if (k === 'tense') a.loop = true; audios[k] = a; }
@@ -285,9 +293,9 @@ export function createMillionaire(scene, root, { camera, onExit = () => {} }) {
     puff(); cat.meow('meow2', 1); shake = 0.9; popT = 0;
     shock.classList.remove('go'); void shock.offsetWidth; shock.classList.add('go');
     await wait(1700);
-    await say('Meoooow~! Chào mừng bạn đến với chương trình «AI LÀ TRIỆU PHÚ»!', 3200); cat.meow('mew', 1);
-    await say('Đúng vậy, MC hôm nay là ta đây! Cà vạt này đẹp chứ? 😼', 3000); cat.meow('meow1', 1);
-    await say(`Luật chơi: mỗi câu có 4 đáp án, bạn có ${TIME_PER_QUESTION} giây để chọn. Trả lời sai hoặc hết giờ là dừng cuộc chơi!`, 5200);
+    await say('Meoooow~! Chào mừng đến với «AI LÀ TRIỆU PHÚ – THỬ THÁCH KIẾN THỨC VÀ TƯ DUY»!', 3200); cat.meow('mew', 1);
+    await say('Đúng vậy, MC hôm nay là ta đây! Ngoài 30 giây mỗi câu, bạn có 3 quyền trợ giúp: 50:50, Hỏi người thân và Hỏi AI mô phỏng.', 4200); cat.meow('meow1', 1);
+    await say('Nhớ kỹ: AI trả lời rất tự tin nhưng không phải lúc nào cũng đúng 100%, bạn phải tự kiểm chứng nhé!', 4200);
     await say('Sẵn sàng chưa nào? Bấm BẮT ĐẦU nhé!', 0, { button: true });
     bubble.hidden = true;
     stopAudio('intro');
@@ -298,7 +306,11 @@ export function createMillionaire(scene, root, { camera, onExit = () => {} }) {
     ladder.hidden = false;
     for (qi = 0; qi < qs.length; qi++) {
       const q = qs[qi];
-      phase = 'ask'; chosen = -1; timeUp = false;
+      phase = 'ask'; chosen = -1; timeUp = false; eliminated = new Set();
+      lifeTip.hidden = true; lifeTip.textContent = '';
+      ll5050.disabled = usedLife.fifty;
+      llFriend.disabled = usedLife.friend;
+      llAI.disabled = usedLife.ai;
       renderLadder();
       qNo.textContent = `Câu ${qi + 1} / ${qs.length}  •  ${fmt(prizes[qi])}`;
       qText.textContent = q.q;
@@ -363,11 +375,49 @@ export function createMillionaire(scene, root, { camera, onExit = () => {} }) {
     quit.addEventListener('click', () => exit());
     row.append(again, quit); endCard.append(row);
     endCard.hidden = false;
-    lastResult = { correct, total: qs.length, prize, won };
+    lastResult = { correct, total: qs.length, prize, won, usedAI: usedLife.ai };
   }
 
+  function showTip(text) {
+    lifeTip.textContent = text;
+    lifeTip.hidden = false;
+  }
+
+  ll5050.addEventListener('click', () => {
+    if (phase !== 'ask' || usedLife.fifty) return;
+    usedLife.fifty = true; ll5050.disabled = true;
+    const q = qs[qi];
+    const wrongs = [0, 1, 2, 3].filter((i) => i !== q.correct).sort(() => Math.random() - 0.5).slice(0, 2);
+    wrongs.forEach((i) => {
+      eliminated.add(i);
+      ansBtns[i].disabled = true;
+      ansBtns[i].classList.add('elim');
+    });
+    showTip('⚖️ 50:50 đã loại bỏ 2 đáp án sai!');
+  });
+
+  llFriend.addEventListener('click', () => {
+    if (phase !== 'ask' || usedLife.friend) return;
+    usedLife.friend = true; llFriend.disabled = true;
+    const q = qs[qi];
+    const avail = [0, 1, 2, 3].filter((i) => !eliminated.has(i));
+    const right = Math.random() < 0.88;
+    const pick = right ? q.correct : (avail.find((i) => i !== q.correct) ?? q.correct);
+    showTip(`📞 Bố & Tuấn gợi ý: "Mình nhớ câu này nghiêng về phương án ${LETTERS[pick]}, nhưng bạn đọc kỹ lại trước khi chốt nhé!"`);
+  });
+
+  llAI.addEventListener('click', () => {
+    if (phase !== 'ask' || usedLife.ai) return;
+    usedLife.ai = true; llAI.disabled = true;
+    const q = qs[qi];
+    const avail = [0, 1, 2, 3].filter((i) => !eliminated.has(i));
+    const hallucinate = Math.random() < 0.28;
+    const pick = hallucinate ? (avail.find((i) => i !== q.correct) ?? q.correct) : q.correct;
+    showTip(`🤖 AI mô phỏng (98% tự tin): "Đáp án chắc chắn là ${LETTERS[pick]}!" · Mèo MC: "Meo~ Hãy tự kiểm chứng lại nhé!"`);
+  });
+
   function choose(i) {
-    if (phase !== 'ask' || i < 0 || i > 3) return;
+    if (phase !== 'ask' || i < 0 || i > 3 || eliminated.has(i)) return;
     chosen = i; timeUp = false; phase = 'locked';
   }
   ansBtns.forEach((b) => b.addEventListener('click', () => choose(Number(b.dataset.i))));
@@ -436,6 +486,7 @@ export function createMillionaire(scene, root, { camera, onExit = () => {} }) {
     stopAudio();
     const b = buildQuestions(); qs = b.list; prizes = b.pr;
     open = true; lastResult = null; timeUp = false; shake = 0; popT = 9; jump = 0; correct = 0; qi = 0;
+    usedLife = { fifty: false, friend: false, ai: false }; eliminated = new Set(); lifeTip.hidden = true;
     root.hidden = false; endCard.hidden = true; hud.hidden = true; ladder.hidden = true; bubble.hidden = true;
     cat.reset(); cat.setHosted(true, CAT_X, CAT_Z, CAT_YAW);
     cat.group.position.y = CAT_Y;

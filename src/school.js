@@ -17,7 +17,7 @@ import { createHuman } from './human.js';
 
 export const SCHOOL_ORIGIN = new THREE.Vector3(120, 0, 0);
 
-export const CLASS_DOOR = { x: 42.9, z: -5.3 };
+export const CLASS_DOOR = { x: 42.9, y: 3.6, z: -5.55 };
 const GATE = { x0: 15.5, x1: 30.5, z: 48 };
 
 function canvasTex(w, h, draw, repX = 1, repY = 1) {
@@ -179,7 +179,7 @@ export function createSchool(scene) {
   for (let x = -29.5; x <= 17; x += 4.5) { cyl(0.09, 0.09, 3.9, steel, x, 1.95, -14.2); solid(x - 0.12, x + 0.12, -14.32, -14.08); }
   const leafGeo = new THREE.PlaneGeometry(0.09, 1);
   for (let x = -30; x < 17.4; x += 0.09) { const len = 0.35 + rnd() * 0.75; const m = mk(leafGeo.clone(), std(rnd() < 0.5 ? 0x5c8a3a : 0x7da34c, { side: THREE.DoubleSide }), x, 3.95 - len / 2, -13.78 + rnd() * 0.1); m.scale.y = len; m.rotation.y = (rnd() - 0.5) * 1.2; }
-  [[10, -Math.PI / 2], [9.98, Math.PI / 2]].forEach(([x, r]) => label(5.6, 1.5, [['CHÀO MỪNG ĐẠI BIỂU VỀ THAM DỰ CHƯƠNG TRÌNH', 0.24, '#d32f2f'], ['KỶ NIỆM NGÀY THÀNH LẬP QUÂN ĐỘI NHÂN DÂN VIỆT NAM', 0.2, '#1b7f3b'], ['VÀ NGÀY HỘI QUỐC PHÒNG TOÀN DÂN (22/12)', 0.2, '#1b7f3b']], '#ffffff', x, 3.05, -17, r));
+  [[10, -Math.PI / 2], [9.98, Math.PI / 2]].forEach(([x, r]) => label(5.6, 1.5, [['CHÀO MỪNG NĂM HỌC MỚI', 0.28, '#1565c0'], ['HỌC TẬP CHỦ ĐỘNG · SỬ DỤNG AI CÓ TRÁCH NHIỆM', 0.21, '#1b7f3b'], ['TRƯỜNG THPT LÊ QUÝ ĐÔN - LONG BÌNH TÂN', 0.2, '#d32f2f']], '#ffffff', x, 3.05, -17, r));
   [-27, -22, -17, -2, 3, 8, 13].forEach((x, i) => { // bàn trưng bày sách + giá tranh
     blk(x - 1, x + 1, 0, 0.8, -19.7, -18.9, white); blk(x - 1.02, x + 1.02, 0, 0.12, -19.72, -18.88, std(0x1f5fa8));
     for (let k = 0; k < 6; k++) blk(x - 0.9 + k * 0.31, x - 0.65 + k * 0.31, 0.8, 0.9 + rnd() * 0.25, -19.5, -19.2, std([0xc62828, 0x2a62a8, 0xf2b01e, 0x2f8f46][(i + k) % 4]));
@@ -267,8 +267,15 @@ export function createSchool(scene) {
   const iw = lit(0xf3f1e8), deskW = lit(0xc99a5e), woodD = lit(0x8a5a30), iron = std(0x2c2f34), tile = lit(0xd8d2c4);
   const board = std(0x1f5c4a, { emissive: 0x0d2a22 }), screen = std(0x14161a, { roughness: 0.2 }), lamp = std(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.9 });
   const curtain = lit(0xeee3c4), cabinet = lit(0x1f4fa0);
+  const winGlassMat = std(0xcfe6f5, { emissive: 0x8fb5cc, emissiveIntensity: 0.6 });
   // vật cản ở một tầng: từ độ cao y0 đến y1
-  const solidAt = (x0, x1, z0, z1, y0, y1) => { solid(x0, x1, z0, z1, y1); colliders[colliders.length - 1].minY = y0 + 0.05; };
+  const solidAt = (x0, x1, z0, z1, y0, y1, extra = {}) => {
+    solid(x0, x1, z0, z1, y1);
+    const c = colliders[colliders.length - 1];
+    c.minY = y0 + 0.05;
+    Object.assign(c, extra);
+    return c;
+  };
   const wall = (x0, x1, z0, z1, y, h = 3.35) => { blk(x0, x1, y, y + h, z0, z1, iw); solidAt(x0, x1, z0, z1, y, y + 3); };
   const slab = (x0, x1, z0, z1, y) => { blk(x0, x1, y - 0.25, y - 0.01, z0, z1, iw); blk(x0, x1, y - 0.01, y, z0, z1, tile); solidAt(x0, x1, z0, z1, y - 0.3, y); };
 
@@ -334,27 +341,30 @@ export function createSchool(scene) {
     frontWall(z1 - 0.1, y);
   };
 
-  // Cầu thang zíc-zắc theo model: hai làn sát nhau, mỗi tầng một vế, đổi chiều liên tục.
-  // Đầu nam: làn A đi lên về phía nam, làn B quay ngược về phía bắc.
-  // Đầu bắc: làn A đi lên về phía đông, làn B quay ngược về phía tây.
-  const SS = { z0: 11.2, z1: 15.8, A: [40.2, 42.6], B: [42.7, 45.2] };       // đầu nam (làn chia theo x)
-  const NS = { x0: 44.8, x1: 49.2, A: [-43.4, -40.2], B: [-46.8, -43.5] };   // đầu bắc (làn chia theo z)
-  const N = 18, RISE = FH / N;
-  const SW = 9.2; // mặt bắc của khối cầu thang đầu nam
-  const stepAt = (x0, x1, z0, z1, top) => { blk(x0, x1, top - 0.24, top, z0, z1, stone); solidAt(x0, x1, z0, z1, top - 0.3, top); };
-  // một vế thang: run = [đầu, cuối] theo chiều đi lên, lane = bề ngang, alongZ = chạy theo trục z
-  const flightRun = (run, lane, alongZ, base) => {
+  // Cầu thang 2 vế chữ U ở cả 2 đầu tòa B: mỗi tầng 2 vế 9 bậc (bước sâu 0.45m, cao 0.20m) + chiếu nghỉ giữa tầng
+  // Đầu nam: Vế 1 (làn A x=40.3..42.6) lên +z tới chiếu nghỉ (y+1.8), Vế 2 (làn B x=43.1..45.4) quay ngược -z lên sàn tầng trên.
+  // Đầu bắc: Vế 1 (làn A z=-42.8..-40.5) lên +x tới chiếu nghỉ (y+1.8), Vế 2 (làn B z=-46.6..-44.3) quay ngược -x lên sàn tầng trên.
+  const SS = { z0: 11.2, z1: 15.25, A: [40.3, 42.6], B: [43.1, 45.4] };
+  const NS = { x0: 44.0, x1: 48.05, A: [-42.8, -40.5], B: [-46.6, -44.3] };
+  const N = 9, HALF = FH / 2, RISE = HALF / N;
+  const SW = 9.2; // ranh phía bắc của tháp cầu thang đầu nam
+  const stepAt = (x0, x1, z0, z1, top) => {
+    blk(x0, x1, top - 0.22, top, z0, z1, stone);
+    solidAt(x0, x1, z0, z1, top - 0.28, top, { step: 0.52, pad: 0.04 });
+  };
+  // Một vế thang nửa tầng: run = [đầu, cuối] theo chiều đi lên, lane = bề ngang, alongZ = chạy theo trục z
+  const halfFlight = (run, lane, alongZ, baseY, minStepBase) => {
     const [from, to] = run, len = Math.abs(to - from), d = (to - from) / N;
     const put = (u0, u1, v0, v1, y0, y1, mat) => (alongZ ? blk(v0, v1, y0, y1, u0, u1, mat) : blk(u0, u1, y0, y1, v0, v1, mat));
     for (let i = 0; i < N; i++) {
-      const a = from + i * d, b = a + d, u0 = Math.min(a, b), u1 = Math.max(a, b), top = base + (i + 1) * RISE;
-      if (alongZ) stepAt(lane[0], lane[1], u0, u1, top); else stepAt(u0, u1, lane[0], lane[1], top);
-      put(Math.min(a, a + d * 0.2), Math.max(a, a + d * 0.2), lane[0], lane[1], top, top + 0.012, dark); // mũi bậc
+      const a = from + i * d, b = a + d, u0 = Math.min(a, b), u1 = Math.max(a, b), top = baseY + (i + 1) * RISE;
+      if (alongZ) stepAt(lane[0], lane[1], u0, u1, top, minStepBase); else stepAt(u0, u1, lane[0], lane[1], top, minStepBase);
+      put(Math.min(a, a + d * 0.2), Math.max(a, a + d * 0.2), lane[0], lane[1], top, top + 0.012, dark);
       if (i % 2 === 0) [lane[0] + 0.06, lane[1] - 0.06].forEach((v) => put((u0 + u1) / 2 - 0.025, (u0 + u1) / 2 + 0.025, v - 0.025, v + 0.025, top, top + 1, white));
     }
-    const angle = Math.atan2(FH, len) * Math.sign(d), hyp = Math.hypot(len, FH);
-    [lane[0] + 0.06, lane[1] - 0.06].forEach((v) => { // tay vịn nghiêng
-      const mid = (from + to) / 2, m = box(alongZ ? 0.08 : hyp, 0.08, alongZ ? hyp : 0.08, white, alongZ ? v : mid, base + FH / 2 + 1.05, alongZ ? mid : v);
+    const angle = Math.atan2(HALF, len) * Math.sign(d), hyp = Math.hypot(len, HALF);
+    [lane[0] + 0.06, lane[1] - 0.06].forEach((v) => {
+      const mid = (from + to) / 2, m = box(alongZ ? 0.08 : hyp, 0.08, alongZ ? hyp : 0.08, white, alongZ ? v : mid, baseY + HALF / 2 + 1.05, alongZ ? mid : v);
       if (alongZ) m.rotation.x = -angle; else m.rotation.z = angle;
     });
   };
@@ -365,27 +375,25 @@ export function createSchool(scene) {
     const len = alongX ? x1 - x0 : z1 - z0, n = Math.max(1, Math.round(len / 0.5));
     [0.55, 1.05].forEach((h) => box(alongX ? len : 0.07, 0.07, alongX ? 0.07 : len, white, (x0 + x1) / 2, base + h, (z0 + z1) / 2));
     for (let i = 0; i <= n; i++) box(0.05, 1.05, 0.05, white, x0 + ((x1 - x0) * i) / n, base + 0.52, z0 + ((z1 - z0) * i) / n);
-    solidAt(Math.min(x0, x1) - 0.04, Math.max(x0, x1) + 0.04, Math.min(z0, z1) - 0.04, Math.max(z0, z1) + 0.04, base, base + 1.1);
+    solidAt(Math.min(x0, x1) - 0.03, Math.max(x0, x1) + 0.03, Math.min(z0, z1) - 0.03, Math.max(z0, z1) + 0.03, base, base + 1.1, { pad: 0.04 });
   };
+
+  const blankPlateMat = new THREE.MeshBasicMaterial({ color: 0x1565c0 });
 
   for (let f = 0; f < LEVELS; f++) {
     const y = f * FH;
-    const lane = f % 2 ? 'A' : 'B'; // làn đi lên tới tầng này
     if (f) {
+      // Hành lang tây + các phòng lớp + sảnh đầu nam (đến SS.z0=11.2) + sảnh đầu bắc (đến NS.x0=44.0)
       slab(40, 43.3, BZ0, 8, y);
       ROOMS.forEach(([z0, z1]) => slab(43.3, 50.8, z0, z1, y));
-      // đầu nam
-      const [hx0, hx1] = SS[lane];
-      slab(40, 50.8, 8, SW, y); slab(40.2, 50.8, SW, SS.z0, y);
-      slab(40.2, hx0, SS.z0, 14, y); slab(hx1, 50.8, SS.z0, 14, y);
-      slab(40.2, hx0, 14, SS.z1, y); slab(hx1, 45.4, 14, SS.z1, y);
-      slab(40.2, 45.4, SS.z1, 17.7, y);
-      // đầu bắc
-      const [hz0, hz1] = NS[lane];
-      slab(43.3, NS.x0, -47.5, -38.6, y); slab(NS.x1, 50.8, -47.5, -38.6, y);
-      slab(NS.x0, NS.x1, -47.5, hz0, y); slab(NS.x0, NS.x1, hz1, -38.6, y);
+      slab(40, 50.8, 8, SW, y);
+      slab(40.2, 50.8, SW, SS.z0, y);
+      slab(45.5, 50.8, SS.z0, 14, y);
+      slab(43.3, NS.x0, -47.5, -38.6, y);
+    } else {
+      floor(40, 50.8, BZ0, BZ1, tile, 0.02);
     }
-    else floor(40, 50.8, BZ0, BZ1, tile, 0.02);
+
     ROOMS.forEach(([z0, z1], i) => {
       // tường phía hành lang, chừa cửa trước và cửa sau
       const doors = [[z0 + 0.35, z0 + 1.65], [z1 - 1.8, z1 - 0.5]];
@@ -395,31 +403,43 @@ export function createSchool(scene) {
       // tường ngoài phía đông: cửa sổ song sắt + rèm kem
       wall(50.6, 50.8, z0, z1, y);
       for (let z = z0 + 1.2; z + 1.7 < z1 - 0.8; z += 3.2) {
-        [50.58, 50.82].forEach((x) => { blk(x - 0.02, x + 0.02, y + 0.95, y + 2.55, z, z + 1.7, std(0xcfe6f5, { emissive: 0x8fb5cc, emissiveIntensity: 0.6 })); for (let k = 0; k <= 4; k++) blk(x - 0.04, x + 0.04, y + 0.95, y + 2.55, z + k * 0.42, z + k * 0.42 + 0.025, white); });
+        [50.58, 50.82].forEach((x) => { blk(x - 0.02, x + 0.02, y + 0.95, y + 2.55, z, z + 1.7, winGlassMat); for (let k = 0; k <= 4; k++) blk(x - 0.04, x + 0.04, y + 0.95, y + 2.55, z + k * 0.42, z + k * 0.42 + 0.025, white); });
         [z - 0.2, z + 1.6].forEach((c) => blk(50.48, 50.55, y + 0.8, y + 2.65, c, c + 0.3, curtain));
       }
       wall(43.1, 50.6, z0, z0 + 0.1, y); wall(43.1, 50.6, z1 - 0.1, z1, y);
       const meet = f === 0 && i === 0;
+      const is10A7 = f === 1 && i === 1; // Tầng 2, phòng thứ 2 từ phải qua (nhìn từ sân vào tòa B)
       if (meet) meeting(z0, z1, y);
-      else classroom(z0, z1, y, Math.min(8, Math.floor((z1 - z0 - 4.5) / 1.45) + 1), f === 0 && i === 1);
-      const name = meet ? 'PHÒNG HỌP' : f === 0 ? (i === 1 ? 'LỚP 10A7' : 'LỚP 10A6') : `LỚP ${[10, 11, 11, 12][f - 1]}A${(f === 3 ? 3 : 0) + i + 1}`;
-      label(1.4, 0.4, [[name, 0.22, '#ffffff']], '#1565c0', 42.8, y + 2.8, z1 - 1.15, -Math.PI / 2);
-    });
-    STAIRS.forEach(([z0, z1]) => wall(50.6, 50.8, z0, z1, y, FH));
-    if (f < LEVELS - 1) { // tầng chẵn dùng làn A, tầng lẻ dùng làn B
-      if (f % 2 === 0) {
-        flightRun([SS.z0, SS.z1], SS.A, true, y);
-        flightRun([NS.x0, NS.x1], NS.A, false, y);
+      else classroom(z0, z1, y, Math.min(8, Math.floor((z1 - z0 - 4.5) / 1.45) + 1), is10A7);
+      if (is10A7) {
+        label(1.4, 0.4, [['LỚP 10A7', 0.22, '#ffffff']], '#1565c0', 42.8, y + 2.8, z1 - 1.15, -Math.PI / 2);
       } else {
-        flightRun([SS.z1, SS.z0], SS.B, true, y);
-        flightRun([NS.x1, NS.x0], NS.B, false, y);
+        plane(1.4, 0.4, blankPlateMat, 42.8, y + 2.8, z1 - 1.15, -Math.PI / 2);
       }
+    });
+
+    STAIRS.forEach(([z0, z1]) => wall(50.6, 50.8, z0, z1, y, FH));
+
+    if (f < LEVELS - 1) {
+      const midY = y + HALF;
+      // Đầu nam: Vế 1 đi lên nam + chiếu nghỉ giữa tầng + Vế 2 quay lên bắc tới sàn tầng f+1
+      halfFlight([SS.z0, SS.z1], SS.A, true, y, y);
+      slab(40.2, 45.45, SS.z1, 17.7, midY);
+      halfFlight([SS.z1, SS.z0], SS.B, true, midY, midY);
+      // Lan can mỏng ngăn giữa 2 vế đầu nam
+      railing(42.85, SS.z0, 42.85, SS.z1, y);
+
+      // Đầu bắc: Vế 1 đi lên đông + chiếu nghỉ giữa tầng + Vế 2 quay lên tây tới sàn tầng f+1
+      halfFlight([NS.x0, NS.x1], NS.A, false, y, y);
+      slab(NS.x1, 50.6, -47.0, -40.3, midY);
+      halfFlight([NS.x1, NS.x0], NS.B, false, midY, midY);
+      railing(NS.x0, -43.55, NS.x1, -43.55, y);
+    } else {
+      // Tầng cao nhất: chắn an toàn phần mép đi lên không có cầu thang tiếp
+      railing(SS.A[0], SS.z0, SS.A[1], SS.z0, y);
+      railing(NS.x0, NS.A[0], NS.x0, NS.A[1], y);
     }
-    if (f) { // chắn đầu ô trống (phía chân vế thang bên dưới)
-      const south = lane === 'A' ? SS.z0 : SS.z1, north = lane === 'A' ? NS.x0 : NS.x1;
-      railing(SS[lane][0], south, SS[lane][1], south, y);
-      railing(north, NS[lane][0], north, NS[lane][1], y);
-    }
+
     wall(45.4, 50.6, BZ1 - 0.15, BZ1, y, FH); wall(43.1, 50.8, BZ0, -47.5, y, FH); // khối đặc đầu bắc
     // lan can hành lang
     if (f) {
@@ -429,12 +449,6 @@ export function createSchool(scene) {
     }
     [BZ0].forEach((z) => { blk(40, 43.1, y, y + 1.15, z, z + 0.15, white); solidAt(40, 43.1, z, z + 0.15, y, y + 1.15); });
   }
-  const TOP = (LEVELS - 1) * FH + 1.1;
-  [[42.6, 42.7], [45.2, 45.3]].forEach(([a, b]) => solidAt(a, b, SS.z0, SS.z1, 0, TOP));
-  [[-43.5, -43.4], [-40.2, -40.1], [-46.9, -46.8]].forEach(([a, b]) => solidAt(NS.x0, NS.x1, a, b, 0, TOP));
-  // trên tầng cao nhất: lan can trắng dọc mép ô trống
-  railing(45.25, SS.z0, 45.25, SS.z1, TOP - 1.1); railing(42.65, SS.z0, 42.65, SS.z1, TOP - 1.1);
-  railing(NS.x0, -46.85, NS.x1, -46.85, TOP - 1.1); railing(NS.x0, -43.45, NS.x1, -43.45, TOP - 1.1);
   for (let z = BZ0; z < SW; z += (BZ1 - BZ0) / 10) { blk(39.7, 40.05, 0, LEVELS * FH + 0.6, z - 0.15, z + 0.15, Math.round((z - BZ0) / 5.9) % 4 === 2 ? ochre : white); solid(39.7, 40.05, z - 0.15, z + 0.15, 20); }
   blk(39.6, 51.2, LEVELS * FH - 0.2, LEVELS * FH + 0.25, BZ0 - 0.3, BZ1 + 0.3, iw);
   blk(41, 50.4, LEVELS * FH + 0.25, LEVELS * FH + 1.1, BZ0 + 0.7, -16, blueRoof);
@@ -443,23 +457,21 @@ export function createSchool(scene) {
   const tower = std(0x9d9c86);
   [[40, 40.2, SW, 17.9], [45.4, 45.6, SW, 17.9], [40, 45.6, 17.7, 17.9]].forEach(([a, b, c, d]) => { blk(a, b, 0, 22.5, c, d, tower); solid(a, b, c, d, 22.5); });
   blk(40, 45.6, LEVELS * FH + 0.25, 22.5, SW, 17.9, tower);
-  // mặt trước (phía hành lang): mỗi tầng chỉ chừa một khung cửa vào thang
-  const DOOR = [40.55, 42.75];
+  // Mặt trước sảnh cầu thang đầu nam (mở rộng cả 2 làn [40.2..45.4] để không bao giờ bị tường chắn khi lên/xuống)
   for (let f = 0; f < LEVELS; f++) {
     const y = f * FH;
-    [[40, DOOR[0]], [DOOR[1], 50.8]].forEach(([a, b]) => { blk(a, b, y, y + FH, SW, SW + 0.2, tower); solidAt(a, b, SW, SW + 0.2, y, y + 3); });
-    blk(DOOR[0], DOOR[1], y + 2.5, y + FH, SW, SW + 0.2, tower);
-    [DOOR[0], DOOR[1] - 0.08].forEach((x) => blk(x, x + 0.08, y, y + 2.5, SW - 0.04, SW, wood));
-    label(1.6, 0.36, [['CẦU THANG', 0.2, '#ffffff']], '#1565c0', (DOOR[0] + DOOR[1]) / 2, y + 2.82, SW - 0.03, Math.PI);
+    blk(45.5, 50.8, y, y + FH, SW, SW + 0.2, tower);
+    solidAt(45.5, 50.8, SW, SW + 0.2, y, y + 3);
+    blk(40.2, 45.5, y + 2.65, y + FH, SW, SW + 0.2, tower);
+    label(2.2, 0.38, [['CẦU THANG', 0.21, '#ffffff']], '#1565c0', 42.85, y + 2.95, SW - 0.03, Math.PI);
   }
-  // khối cầu thang đầu bắc: tường kín phía hành lang, cửa vào ở giữa
-  const NDOOR = [-44.7, -42.3];
+  // Mặt trước sảnh cầu thang đầu bắc (mở rộng cả 2 làn [-46.8..-40.4] để đi vào/ra thông thoáng)
   for (let f = 0; f < LEVELS; f++) {
     const y = f * FH;
-    [[-47.5, NDOOR[0]], [NDOOR[1], -38.6]].forEach(([a, b]) => wall(43.1, 43.3, a, b, y, FH));
-    blk(43.1, 43.3, y + 2.5, y + FH, NDOOR[0], NDOOR[1], iw);
-    [NDOOR[0], NDOOR[1] - 0.08].forEach((z) => blk(43.06, 43.1, y, y + 2.5, z, z + 0.08, wood));
-    label(1.6, 0.36, [['CẦU THANG', 0.2, '#ffffff']], '#1565c0', 43.07, y + 2.82, (NDOOR[0] + NDOOR[1]) / 2, -Math.PI / 2);
+    wall(43.1, 43.3, -47.5, -46.8, y, FH);
+    wall(43.1, 43.3, -40.3, -38.6, y, FH);
+    blk(43.1, 43.3, y + 2.65, y + FH, -46.8, -40.3, iw);
+    label(2.2, 0.38, [['CẦU THANG', 0.21, '#ffffff']], '#1565c0', 43.07, y + 2.95, -43.55, -Math.PI / 2);
   }
   blk(39.9, 45.9, 3.4, 3.7, 17.9, 18.4, std(0x7d8a90));
   label(1.8, 2.1, [['B', 1.3, '#1565c0']], '#f6f5f0', 42.9, 20.4, 17.92);
@@ -613,30 +625,188 @@ export function createSchool(scene) {
     g.add(m);
   });
 
-  // ---------- Học sinh ----------
+  // ---------- Học sinh & NPC tương tác ----------
   const HAIRS = [0x17110d, 0x241a14, 0x0f0f12, 0x3a2a1e, 0x1b1410];
   const SKINS = [0xf0c9a0, 0xe8b98c, 0xedc09a, 0xdca97a];
   let npcCount = 0;
   const kids = [];
-  function person(x, z, rotY, girl = false, shirtColor = 0xf6f8fb, sport = false) {
+  function person(x, z, rotY, girl = false, shirtColor = 0xf6f8fb, sport = false, y = 0) {
     const k = npcCount++;
     const h = createHuman({
-      female: girl, skirt: girl && !sport, hairStyle: girl ? ['long', 'ponytail', 'long', 'bun'][k % 4] : ['short', 'side', 'short'][k % 3],
+      female: girl, skirt: girl && !sport, hairStyle: girl ? ['long', 'ponytail', 'bob', 'bun'][k % 4] : ['short', 'side', 'spiky'][k % 3],
       hair: HAIRS[k % HAIRS.length], skin: SKINS[(k * 3) % SKINS.length],
       shirt: sport ? [0xe53935, 0x1e88e5, 0xfdd835][k % 3] : shirtColor, pants: sport ? 0x222222 : (girl ? 0x25346a : 0x1f2a44), collar: !sport, glasses: k % 5 === 2,
-      height: (girl ? 1.58 : 1.68) + ((k * 37) % 9) / 100, bag: sport ? null : (k % 2 ? 0x2a56c8 : 0x2c2c34), tie: girl && !sport ? 0xc62828 : null, longSleeve: false,
+      height: (girl ? 1.59 : 1.69) + ((k * 37) % 9) / 100, bag: sport ? null : (k % 2 ? 0x2a56c8 : 0x2c2c34), tie: girl && !sport ? 0xc62828 : null, longSleeve: false,
     });
-    h.group.position.set(x, 0, z);
+    h.group.position.set(x, y, z);
     h.group.rotation.y = rotY;
     g.add(h.group);
     kids.push({ h, phase: k * 1.7 });
-    solid(x - 0.25, x + 0.25, z - 0.25, z + 0.25, 1.8);
+    solidAt(x - 0.25, x + 0.25, z - 0.25, z + 0.25, y, y + 1.8);
   }
   [[-16, -4, 0.6, false, 0xffffff, true], [-1, 5, 2.2, false, 0xffffff, true], [-9, 8, -1.2, false, 0xffffff, true], [5, -6, 3.3, false, 0xffffff, true],
-    [22, 14, 0, true, 0xffffff, true], [23, 22, 3.14, false, 0xffffff, true], [-27, -17, 1.57, true], [-1, -17.5, 3.14, false], [28.5, -12, 1.57, true], [12, 3, -1.57, false],
-    [12, -20, 1.2, true], [20, 36, 0, false], [47, 34, 3.14, true], [24, 44, 0.3, false], [1, 38, 1.5, true]].forEach(([x, z, r, girl, col, sport]) => person(x, z, r, girl, col, sport));
+    [22, 14, 0, true, 0xffffff, true], [23, 22, 3.14, false, 0xffffff, true], [-27, -17, 1.57, true], [-1, -17.5, 3.14, false],
+    [12, -20, 1.2, true], [20, 36, 0, false], [47, 34, 3.14, true], [1, 38, 1.5, true]].forEach(([x, z, r, girl, col, sport]) => person(x, z, r, girl, col, sport));
+
+  // Các nhân vật cốt truyện có thể nói chuyện trực tiếp ở trường
+  const namedNpcs = [];
+  function syncNpcCollider(n) {
+    if (!n.collider) return;
+    if (!n.human.group.visible) {
+      n.collider.minY = 999;
+      n.collider.top = -1;
+      return;
+    }
+    n.collider.minX = n.x - 0.25 + O.x;
+    n.collider.maxX = n.x + 0.25 + O.x;
+    n.collider.minZ = n.z - 0.25 + O.z;
+    n.collider.maxZ = n.z + 0.25 + O.z;
+    n.collider.minY = n.floorY + 0.05;
+    n.collider.top = n.floorY + 1.8;
+  }
+
+  function addStoryNpc(def) {
+    const h = createHuman(def.look);
+    h.group.position.set(def.x, def.y || 0, def.z);
+    h.group.rotation.y = def.rotY || 0;
+    if (def.action) h.setAction(def.action);
+    g.add(h.group);
+    const collider = solidAt(def.x - 0.25, def.x + 0.25, def.z - 0.25, def.z + 0.25, def.y || 0, (def.y || 0) + 1.8);
+    const n = {
+      id: def.id,
+      name: def.name,
+      role: def.role,
+      voice: def.voice || def.id,
+      x: def.x,
+      z: def.z,
+      floorY: def.y || 0,
+      rotY: def.rotY || 0,
+      baseX: def.x,
+      baseZ: def.z,
+      baseY: def.y || 0,
+      baseRotY: def.rotY || 0,
+      defaultAction: def.action || 'idle',
+      human: h,
+      collider,
+      phase: Math.random() * 6,
+      talking: false,
+      lines: def.lines,
+      talked: 0,
+    };
+    namedNpcs.push(n);
+    return n;
+  }
+
+  addStoryNpc({
+    id: 'teacher', name: 'Thầy T', role: 'GV Toán · Lớp 10A7', voice: 'teacher',
+    x: 41.3, y: FH, z: -2.2, rotY: -0.25,
+    look: { skin: 0xe3b48a, hair: 0x20150f, hairStyle: 'side', shirt: 0xdfe9f5, pants: 0x2b2f3a, shoes: 0x1a1a1a, tie: 0x3f51b5, collar: true, glasses: true, height: 1.74, longSleeve: true },
+    lines: [
+      'Năm học mới bắt đầu rồi, lớp 10A7 của chúng ta ở tầng 2, phòng thứ hai từ phải qua em nhé!',
+      'Dùng AI để tham khảo thì tốt, nhưng các em phải tự hiểu từng bước giải bài mới tiến bộ bền vững được.',
+    ],
+  });
+
+  addStoryNpc({
+    id: 'hung', name: 'Hùng', role: 'Lớp trưởng 10A7', voice: 'hung',
+    x: 41.4, y: FH, z: -12.0, rotY: -Math.PI / 2,
+    look: { skin: 0xebb88a, hair: 0x181310, hairStyle: 'short', shirt: 0xf7f9fc, pants: 0x1f2a44, glasses: true, collar: true, bag: 0x2a56c8, height: 1.71 },
+    lines: [
+      'Ê cậu, năm học mới rồi! Bảng tên lớp 10A7 đặt ở tầng 2 hành lang kia kìa.',
+      'Trường đang mở đăng ký cuộc thi "AI là triệu phú – Thử thách kiến thức và tư duy" qua Website đấy, lát về nhà mở máy tính xem thử nha!',
+    ],
+  });
+
+  addStoryNpc({
+    id: 'tuan', name: 'Tuấn', role: 'Bạn thân cùng lớp', voice: 'tuan',
+    x: 24.5, y: 0, z: 37.5, rotY: 0.2, action: 'wave',
+    look: { skin: 0xe9b78a, hair: 0x1e1612, hairStyle: 'spiky', shirt: 0xf6f8fb, pants: 0x1f2a44, collar: true, bag: 0x2c2c34, height: 1.70 },
+    lines: [
+      'Ê M! Năm học mới rồi đó, sáng mai đừng có ngủ nướng kẻo đi học trễ nha!',
+      'Chiều tối cậu định thử đăng ký cuộc thi "AI là triệu phú" không? Mà nhớ đọc kỹ thông tin cá nhân trước khi điền đấy.',
+    ],
+  });
+
+  addStoryNpc({
+    id: 'ban_n', name: 'Bạn N', role: 'Bạn cùng lớp 10A7', voice: 'yen',
+    x: 28.4, y: 0, z: -17.0, rotY: 1.57, action: 'read',
+    look: { female: true, skirt: true, skin: 0xf3cca7, hair: 0x231610, hairStyle: 'ponytail', shirt: 0xf7f9fc, pants: 0x25346a, tie: 0xc62828, collar: true, bag: 0x3b69c4, height: 1.60 },
+    lines: [
+      'Mình vừa qua thư viện mượn thêm sách bài tập cho năm học mới nè.',
+      'Mà này, ảnh cá nhân hay thông tin riêng tư của bạn bè tuyệt đối đừng đưa bừa lên công cụ AI lạ nhé!',
+    ],
+  });
+
+  addStoryNpc({
+    id: 'co_h', name: 'Cô H', role: 'GV Ngữ văn · Đoàn trường', voice: 'mai',
+    x: 11.0, y: 0, z: -13.2, rotY: 0.3,
+    look: { female: true, skirt: true, skin: 0xf0c49a, hair: 0x1e1410, hairStyle: 'bun', shirt: 0xfbe5ea, pants: 0x26324d, collar: true, glasses: true, height: 1.62, longSleeve: true },
+    lines: [
+      'Chào em! Năm học mới nhiều cơ hội lắm, dùng AI làm trợ lý gợi ý thì ổn, nhưng bài văn hay suy nghĩ phải là tiếng nói thật của chính em.',
+      'Chiều tối về nhà em nhớ nghỉ ngơi sớm, ban đêm cổng trường đóng cửa không vào học được đâu nhé.',
+    ],
+  });
+
+  const getNpc = (id) => namedNpcs.find((n) => n.id === id) || null;
+  function setNpcState(id, opts = {}) {
+    const n = getNpc(id);
+    if (!n) return;
+    if (opts.pos) {
+      const [px, py, pz] = opts.pos;
+      n.x = px; n.floorY = py; n.z = pz;
+      n.human.group.position.set(px, py, pz);
+    }
+    if ('rotY' in opts) n.rotY = opts.rotY;
+    if ('visible' in opts) n.human.group.visible = !!opts.visible;
+    if ('action' in opts) n.human.setAction(opts.action || n.defaultAction);
+    if ('marker' in opts) n.human.setMarker(opts.marker);
+    syncNpcCollider(n);
+  }
+  function resetNpcStates() {
+    namedNpcs.forEach((n) => {
+      n.x = n.baseX; n.z = n.baseZ; n.floorY = n.baseY; n.rotY = n.baseRotY;
+      n.human.group.position.set(n.baseX, n.baseY, n.baseZ);
+      n.human.group.visible = true;
+      n.human.setBodyYaw(n.baseRotY);
+      n.human.setAction(n.defaultAction);
+      n.human.setMarker(null);
+      syncNpcCollider(n);
+    });
+  }
+
   let npcT = 0;
-  updaters.push((dt) => { npcT += dt; kids.forEach((k, i) => { k.h.update(npcT, { phase: k.phase }); if (i % 3 === 0) { k.h.holding = true; k.h.arms[1].shoulder.rotation.x = -0.9 + Math.sin(npcT * 2 + k.phase) * 0.1; k.h.arms[1].elbow.rotation.x = -1.1; } }); });
+  updaters.push((dt, playerPos) => {
+    npcT += dt;
+    kids.forEach((k, i) => {
+      k.h.update(npcT, { phase: k.phase });
+      if (i % 3 === 0) {
+        k.h.holding = true;
+        k.h.arms[1].shoulder.rotation.x = -0.9 + Math.sin(npcT * 2 + k.phase) * 0.1;
+        k.h.arms[1].elbow.rotation.x = -1.1;
+      }
+    });
+    namedNpcs.forEach((n) => {
+      if (!n.human.group.visible) return;
+      let look = 0;
+      let bodyYaw = n.rotY;
+      if (playerPos && Math.abs((playerPos.feet || 0) - n.floorY) < 1.2) {
+        const dx = (playerPos.x - O.x) - n.x, dz = (playerPos.z - O.z) - n.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 4.2) {
+          const toPlayer = Math.atan2(dx, dz);
+          if (n.talking || dist < 2.3) {
+            bodyYaw = toPlayer;
+          } else {
+            let a = toPlayer - n.rotY;
+            a = Math.atan2(Math.sin(a), Math.cos(a));
+            look = Math.max(-0.85, Math.min(0.85, a));
+          }
+        }
+      }
+      n.human.setBodyYaw(bodyYaw);
+      n.human.update(npcT, { lookYaw: look, phase: n.phase });
+    });
+  });
 
   const bounds = { minX: O.x - 51.7, maxX: O.x + 61.8, minZ: -50.9, maxZ: 54, height: 40 };
   const spawn = { x: O.x + 23, z: 45, yaw: 0 };
@@ -645,13 +815,48 @@ export function createSchool(scene) {
     colliders,
     bounds,
     spawn,
-    // chỗ đứng khi bước ra khỏi lớp 10A7 (trước cửa, quay mặt ra sân)
-    classExit: { x: O.x + CLASS_DOOR.x - 1.6, z: O.z + CLASS_DOOR.z, yaw: Math.PI / 2 },
+    // chỗ đứng khi bước ra khỏi lớp 10A7 (tầng 2, phòng thứ 2 từ phải qua, quay mặt ra sân)
+    classExit: { x: O.x + CLASS_DOOR.x - 1.6, z: O.z + CLASS_DOOR.z, yaw: Math.PI / 2, feet: FH },
     setVisible(v) { g.visible = v; },
     // Đi qua cổng trường ra đường -> hiện bảng chọn địa điểm
     atExit(p) { return p.x > O.x + GATE.x0 - 1 && p.x < O.x + GATE.x1 + 1 && p.z > GATE.z + 0.6; },
-    // Đứng trước cửa lớp 10A7
-    atClassDoor(p) { return false; /* giờ đi bộ thẳng vào lớp */ },
-    update(dt) { if (g.visible) updaters.forEach((fn) => fn(dt)); },
+    // Đứng trước cửa lớp 10A7 (tầng 2, phòng giữa của dãy B)
+    atClassDoor(p) {
+      if (Math.abs((p.feet || 0) - FH) > 1.2) return false;
+      const lx = p.x - O.x, lz = p.z - O.z;
+      return Math.abs(lx - 42.6) < 1.45 && (Math.abs(lz + 5.55) < 1.35 || Math.abs(lz + 18.6) < 1.35);
+    },
+    npcs: namedNpcs,
+    getNpc,
+    setNpcState,
+    resetNpcStates,
+    nearestNpc(p, maxD = 2.3) {
+      let best = null, bd = maxD;
+      const lx = p.x - O.x, lz = p.z - O.z;
+      namedNpcs.forEach((n) => {
+        if (!n.human.group.visible) return;
+        if (Math.abs((p.feet || 0) - n.floorY) > 1.2) return;
+        const d = Math.hypot(lx - n.x, lz - n.z);
+        if (d < bd) { bd = d; best = n; }
+      });
+      return best;
+    },
+    talk(n) { n.talked = (n.talked || 0) + 1; return n.lines[(n.talked - 1) % n.lines.length]; },
+    setTimeOfDay(period = 'morning') {
+      if (period === 'night') {
+        winGlassMat.color.setHex(0xffecb3);
+        winGlassMat.emissive.setHex(0xffc966);
+        winGlassMat.emissiveIntensity = 0.85;
+      } else if (period === 'evening') {
+        winGlassMat.color.setHex(0xffd3a8);
+        winGlassMat.emissive.setHex(0xe89a5c);
+        winGlassMat.emissiveIntensity = 0.55;
+      } else {
+        winGlassMat.color.setHex(0xcfe6f5);
+        winGlassMat.emissive.setHex(0x8fb5cc);
+        winGlassMat.emissiveIntensity = 0.6;
+      }
+    },
+    update(dt, playerPos) { if (g.visible) updaters.forEach((fn) => fn(dt, playerPos)); },
   };
 }

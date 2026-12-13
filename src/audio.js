@@ -407,3 +407,110 @@ export function playNotify() {
     osc.stop(t + 0.32);
   });
 }
+
+// ---------- Giọng nói nhân vật kiểu Undertale & hiệu ứng hội thoại ----------
+const VOICE_PROFILES = {
+  dad:      { wave: 'triangle', f0: 142, span: 28, dur: 0.055, vol: 0.14, rate: 58 },
+  mom:      { wave: 'sine',     f0: 295, span: 48, dur: 0.05,  vol: 0.12, rate: 54 },
+  teacher:  { wave: 'sawtooth', f0: 176, span: 24, dur: 0.048, vol: 0.075, rate: 62, lp: 950 },
+  mai:      { wave: 'sine',     f0: 340, span: 55, dur: 0.05,  vol: 0.11, rate: 52 },
+  co_h:     { wave: 'sine',     f0: 340, span: 55, dur: 0.05,  vol: 0.11, rate: 52 },
+  tuan:     { wave: 'square',   f0: 248, span: 46, dur: 0.04,  vol: 0.065, rate: 48, lp: 1400 },
+  hung:     { wave: 'triangle', f0: 212, span: 30, dur: 0.046, vol: 0.11, rate: 54 },
+  yen:      { wave: 'sine',     f0: 410, span: 64, dur: 0.045, vol: 0.11, rate: 48 },
+  ban_n:    { wave: 'sine',     f0: 410, span: 64, dur: 0.045, vol: 0.11, rate: 48 },
+  cat:      { wave: 'triangle', f0: 560, span: 140, dur: 0.052, vol: 0.11, rate: 56, slide: 1.18 },
+  player:   { wave: 'triangle', f0: 265, span: 36, dur: 0.044, vol: 0.10, rate: 52 },
+  narrator: { wave: 'square',   f0: 195, span: 16, dur: 0.028, vol: 0.055, rate: 46, lp: 1100 },
+};
+let lastVoiceAt = 0;
+
+export function playVoice(voiceId = 'narrator', ch = '') {
+  if (!ctx) return;
+  if (ch && /[\s.,!?;:…"'()\-–—]/.test(ch)) return;
+  const now = performance.now();
+  const prof = VOICE_PROFILES[voiceId] || VOICE_PROFILES.narrator;
+  if (now - lastVoiceAt < prof.rate) return;
+  lastVoiceAt = now;
+
+  const t = ctx.currentTime;
+  const code = ch ? ch.charCodeAt(0) : Math.floor(Math.random() * 19);
+  const jitter = ((code % 11) / 10 - 0.5) * prof.span;
+  const freq = Math.max(85, prof.f0 + jitter);
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = prof.wave;
+  osc.frequency.setValueAtTime(freq, t);
+  if (prof.slide) osc.frequency.exponentialRampToValueAtTime(freq * prof.slide, t + prof.dur);
+
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(prof.vol, t + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + prof.dur);
+
+  if (prof.lp) {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = prof.lp;
+    osc.connect(filter);
+    filter.connect(gain);
+  } else {
+    osc.connect(gain);
+  }
+  gain.connect(master);
+  osc.start(t);
+  osc.stop(t + prof.dur + 0.015);
+}
+
+export function playUiMove() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(440, t);
+  gain.gain.setValueAtTime(0.06, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+  osc.connect(gain);
+  gain.connect(master);
+  osc.start(t);
+  osc.stop(t + 0.05);
+}
+
+export function playUiConfirm() {
+  if (!ctx) return;
+  [[587.33, 0], [880, 0.06]].forEach(([f, d]) => {
+    const t = ctx.currentTime + d;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f, t);
+    gain.gain.setValueAtTime(0.11, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start(t);
+    osc.stop(t + 0.1);
+  });
+}
+
+export function playAlarm() {
+  if (!ctx) return;
+  for (let b = 0; b < 4; b++) {
+    const t0 = ctx.currentTime + b * 0.24;
+    [0, 0.1].forEach((off) => {
+      const t = t0 + off;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1280, t);
+      gain.gain.setValueAtTime(0.11, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(t);
+      osc.stop(t + 0.085);
+    });
+  }
+}
+

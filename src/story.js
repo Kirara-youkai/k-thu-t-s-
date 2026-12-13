@@ -1,47 +1,132 @@
-// Bộ máy cốt truyện: ngày, nhiệm vụ, tin nhắn theo kịch bản, điểm -> thưởng / bad ending, thi giữa kì, ending.
-// Lời thoại + con số nằm ở dialogue.js. Phần hiển thị (đen màn hình, camera, giường...) do main.js làm qua "stage".
+// Bộ máy cốt truyện LIFE CHAPTERS:
+// Prologue (Nhà -> Sân trường -> Lớp 10A7) + Chương 1..4, tương tác nhân vật riêng,
+// hệ thống ngày/đêm, sự kiện đi học trễ, website & cuộc thi AI là triệu phú, 12 Ending.
 import * as D from './dialogue.js';
 import { loadSave, writeSave, clearSave, unlockEnding } from './save.js';
 import { zaloReset, zaloEnsure, zaloPost, zaloOnOpen, zaloOnSend, zaloSetPlayerName, zaloSetAutoReply } from './zalo.js';
 import { addMoney, resetEconomy, onInsufficient, getPlanId } from './economy.js';
-import { START_STATS, EVENTS, SCHEDULE, pickEnding } from './plot.js';
+import { START_STATS, EVENTS, SCHEDULE, getTeacherCheckEventId, avgScore, pickEnding, buildJourneySummary } from './plot.js';
 import { setUnlockedSubjects, onExamSubmit, resetExamStore, setExamGrade, setExamPlayerName } from './exam.js';
 import { addPhoto, resetPhotos } from './images.js';
 import { resetAIProgress, setAIHooks } from './chatgpt.js';
+import { setWebsiteHooks } from './desktop.js';
 import { generateMidtermItems, buildMidtermQuestions, gradeMidterm } from './examsystem.js';
 
 const STEPS = ['check', 'exam', 'react', 'sleep'];
+const TIME_LABEL = { morning: '☀️ Sáng', evening: '🌇 Chiều tối', night: '🌙 Ban đêm' };
 
 export function createStory(stage) {
-  let S = loadSave();     // null nếu chưa có tiến trình
-  if (S && !S.stats) S.stats = { ...START_STATS }; // tiến trình cũ chưa có chỉ số
-  let active = false;     // đang trong game (không phải ở menu)
-  let busy = false;       // đang chạy cảnh chuyển (ngủ, thi...)
-  let runners = [];       // các chuỗi tin nhắn đang chạy
+  let S = loadSave();
+  if (S && !S.stats) S.stats = { ...START_STATS };
+  if (S && !S.timeOfDay) S.timeOfDay = 'morning';
+  if (S && !S.flags) S.flags = {};
+  let active = false;
+  let busy = false;
+  let gateBriefing = false;
+  let runners = [];
 
   const save = () => { if (S) writeSave(S); };
-  const dayCfg = () => D.DAYS[S.day - 1];
+  const dayCfg = () => D.DAYS[Math.min(Math.max(1, S.day), D.DAYS.length) - 1];
+  const clamp = (n) => Math.max(0, Math.min(100, n));
+  const syncActors = () => { if (stage.syncActors) stage.syncActors(S, { gateBriefing }); };
+
+  function setTimeOfDay(period) {
+    if (!S) return;
+    S.timeOfDay = period || 'morning';
+    save();
+    stage.setTimeOfDay(S.timeOfDay);
+    if (stage.refreshBrowser) stage.refreshBrowser();
+    refreshQuest();
+    syncActors();
+  }
 
   // ---------- Bảng nhiệm vụ ----------
   function questModel() {
     if (!S) return null;
+    const tLabel = TIME_LABEL[S.timeOfDay] || TIME_LABEL.morning;
+    const grade = S.grade || 10;
+
+    if (S.step === 'p1_home') {
+      return {
+        title: `Mở đầu · Lớp ${grade}A7 · ${tLabel}`,
+        items: [
+          { text: 'Nói chuyện với Mẹ (nhà bếp) & Bố (phòng khách)', done: !!(S.flags.ev_proMom && S.flags.ev_proDad) },
+          { text: 'Ra cổng sân nhà đến Trường học', done: false },
+        ],
+      };
+    }
+    if (S.step === 'p1_school') {
+      return {
+        title: `Mở đầu · Trường học · ${tLabel}`,
+        items: [
+          { text: 'Gặp Tuấn ở sân trường', done: !!S.flags.ev_proTuan },
+          { text: `Lên tầng 2 tòa B vào Lớp ${grade}A7 (phòng thứ 2 từ phải qua)`, done: false },
+        ],
+      };
+    }
+    if (S.step === 'p1_class') {
+      return {
+        title: `Mở đầu · Lớp ${grade}A7 · ${tLabel}`,
+        items: [{ text: D.QUEST.proClass, done: false }],
+      };
+    }
+    if (S.step === 'd2_class') {
+      return {
+        title: `Ngày 2 · Lớp ${grade}A7 · ${tLabel}`,
+        items: [
+          { text: D.QUEST.d2ClassTeacher, done: !!S.flags.ev_c1_teacherDone },
+          { text: D.QUEST.d2ClassTuan, done: !!S.flags.ev_bffHelp },
+        ],
+      };
+    }
+    if (S.step === 'd3_contest') {
+      return {
+        title: `Ngày 3 · Lớp ${grade}A7 · ${tLabel}`,
+        items: [{ text: D.QUEST.contest, done: false }],
+      };
+    }
+    if (S.step === 'd3_campus') {
+      return {
+        title: `Ngày 3 · Trường học · ${tLabel}`,
+        items: [
+          { text: D.QUEST.d3Friend, done: !!S.flags.ev_friend },
+          { text: D.QUEST.d3Teacher, done: !!S.flags.ev_teacher },
+          { text: D.QUEST.d3Mate, done: !!S.flags.ev_mate },
+        ],
+      };
+    }
     if (S.step.startsWith('m_')) {
       const items = [{ text: D.QUEST.midExam, done: S.step !== 'm_exam' }];
       if (S.step === 'm_results') items.push({ text: D.QUEST.midResults, done: false });
-      return { title: D.QUEST.midTitle, items };
+      return { title: `${D.QUEST.midTitle} · ${tLabel}`, items };
     }
-    const task = STEPS.indexOf(S.step.slice(3));
+
+    const task = Math.max(0, STEPS.indexOf(S.step.slice(3)));
     const cfg = dayCfg();
     const items = STEPS.slice(0, task + 1).map((t, i) => ({
       text: typeof D.QUEST[t] === 'function' ? D.QUEST[t](cfg) : D.QUEST[t],
       done: i < task,
     }));
-    return { title: 'Ngày ' + S.day, items };
+    if (S.day === 2 && !S.flags.ev_mom && task <= 3) {
+      items.push({ text: 'Xuống nhà bếp nói chuyện với Mẹ (nếu rảnh)', done: false });
+    }
+    if (S.day === 3 && !S.flags.ev_momTalk && task <= 3) {
+      items.push({ text: 'Nói chuyện với Mẹ về lịch học và kỳ thi', done: false });
+    }
+    return { title: `Ngày ${S.day} · Lớp ${grade}A7 · ${tLabel}`, items };
   }
-  const refreshQuest = () => stage.setQuest(active ? questModel() : null);
-  function setStep(step) { S.step = step; save(); refreshQuest(); }
 
-  // ---------- Các chuỗi hành động có độ trễ (tin nhắn, thưởng...) ----------
+  const refreshQuest = () => stage.setQuest(active ? questModel() : null);
+
+  function setStep(step) {
+    S.step = step;
+    save();
+    refreshQuest();
+    if (stage.refreshBrowser) stage.refreshBrowser();
+    syncActors();
+  }
+
+  // ---------- Chuỗi tin nhắn có độ trễ ----------
   function runSeq(seq, instant = false) {
     const list = buildSeq(seq.name, seq.args);
     const r = { seq, list, timer: null };
@@ -81,7 +166,10 @@ export function createStory(stage) {
     addMoney(amount);
     const t = new Date();
     const time = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-    zaloPost(ch, { from: 'them', who: from, text: '', img: { kind: 'transfer', amount, from, to: S ? S.name : 'Bạn', note, time, code: String(Math.floor(Math.random() * 9e9) + 1e9) } });
+    zaloPost(ch, {
+      from: 'them', who: from, text: '',
+      img: { kind: 'transfer', amount, from, to: S ? S.name : 'Bạn', note, time, code: String(Math.floor(Math.random() * 9e9) + 1e9) },
+    });
   };
   const lines = (arr, ch, who, first, gap = 1500) =>
     arr.map((t, i) => ({ wait: i === 0 ? first : gap, do: say(ch, who, t) }));
@@ -96,7 +184,7 @@ export function createStory(stage) {
       case 'bffSay': return [{ wait: 1500, do: say('bff', undefined, a.text) }];
       case 'memeSent': return [
         { wait: 1800, do: say('bff', undefined, D.MEME.bffLike) },
-        { wait: 2500, do: pay(D.NUM.MEME_REWARD, 'bff', D.WHO.bffName || 'Tuấn (bạn thân)', 'Tiền công ảnh chế') },
+        { wait: 2500, do: pay(D.NUM.MEME_REWARD, 'bff', D.WHO.bffName, 'Tiền gửi ảnh chế') },
         { wait: 1500, do: say('bff', undefined, D.MEME.bffPay) },
       ];
       case 'final': return finalSeq();
@@ -107,29 +195,38 @@ export function createStory(stage) {
   function reactSeq(day, score) {
     const R = D.REACT[day];
     const { PASS, GREAT, REWARD_PASS, REWARD_GREAT } = D.NUM;
-    const toSleep = { wait: 2000, do: () => setStep(`d${day}_sleep`) };
+    const toSleep = {
+      wait: 2000,
+      do: () => {
+        setTimeOfDay('night');
+        setStep(`d${day}_sleep`);
+      },
+    };
+    const sender = day === 1 ? D.WHO.teacher : day === 2 ? D.WHO.english : D.WHO.literature;
+
     if (day === 1) {
       if (score < PASS) return [
         ...lines(R.badTeacher, 'teacher', D.WHO.teacher, 800),
         ...lines(R.badMom, 'mom', 'Mẹ', D.WAIT.mom),
-        { wait: 3500, do: () => finishWithEnding('bad1') },
+        toSleep,
       ];
       if (score >= GREAT) return [
         ...lines(R.great, 'mom', 'Mẹ', D.WAIT.mom),
-        { wait: 1800, do: pay(REWARD_GREAT, 'mom', 'Mẹ', 'Thưởng điểm Toán') },
+        { wait: 1800, do: pay(REWARD_GREAT, 'mom', 'Mẹ', 'Thưởng điểm Toán đầu năm') },
         { wait: 1500, do: me('mom', R.greatReply) },
         toSleep,
       ];
       return [
         ...lines(R.pass, 'mom', 'Mẹ', D.WAIT.mom),
-        { wait: 1800, do: pay(REWARD_PASS, 'mom', 'Mẹ', 'Thưởng điểm Toán') },
+        { wait: 1800, do: pay(REWARD_PASS, 'mom', 'Mẹ', 'Thưởng điểm Toán đầu năm') },
         toSleep,
       ];
     }
     if (day === 2) {
       if (score < PASS) return [
-        ...lines(R.badTeacher, 'teacher', D.WHO.teacher, D.WAIT.teacherEnglishBad),
-        { wait: 4000, do: () => finishWithEnding('bad1') },
+        ...lines(R.badTeacher, 'teacher', sender, D.WAIT.teacherBad),
+        ...lines(R.passAfter, 'mom', 'Mẹ', 2200),
+        toSleep,
       ];
       if (score >= GREAT) return [
         ...lines(R.great, 'mom', 'Mẹ', D.WAIT.mom),
@@ -140,81 +237,122 @@ export function createStory(stage) {
       return [
         ...lines(R.pass, 'mom', 'Mẹ', D.WAIT.mom),
         { wait: 1800, do: pay(REWARD_PASS, 'mom', 'Mẹ', 'Thưởng điểm Tiếng Anh') },
-        ...lines(R.passAfter, 'mom', 'Mẹ', 2500),
+        ...lines(R.passAfter, 'mom', 'Mẹ', 2200),
         toSleep,
       ];
     }
-    // Ngày 3: làm văn
     if (score < PASS) return [
-      ...lines(R.badTeacher, 'teacher', D.WHO.teacher, 2000),
-      { wait: 4000, do: () => finishWithEnding('bad1') },
+      ...lines(R.badTeacher, 'teacher', sender, 2000),
+      ...lines(R.midterm, 'class', D.WHO.teacher, 2400),
+      toSleep,
     ];
     return [
-      ...lines(R.midterm, 'class', D.WHO.teacher, 2500),
+      ...lines(R.midterm, 'class', D.WHO.teacher, 2400),
       toSleep,
     ];
   }
 
   function finalSeq() {
-    const mid = S.scores.midterm || 0;
-    if (S.flags.leak) return [
-      { wait: 3000, do: say('mom', 'Mẹ', 'Con ơi, tài khoản của mẹ bị rút hết tiền rồi... Hình như có người lấy được ảnh nhà mình!') },
-      { wait: 4500, do: () => finishWithEnding('bad1') },
-    ];
-    if (S.flags.sentMeme) return [
-      ...lines(D.FINAL.bad2Teacher, 'teacher', D.WHO.teacher, 3000),
-      { wait: 5000, do: () => finishWithEnding('bad2') },
-    ];
-    if (!S.flags.usedAI && mid >= D.NUM.SECRET_MIN_MIDTERM) return [
-      ...lines(D.FINAL.secretTeacher, 'teacher', D.WHO.teacher, 2500),
-      ...lines(D.FINAL.secretMom, 'mom', 'Mẹ', 1800),
-      { wait: 4500, do: () => finishWithEnding('secret') },
-    ];
-    if (mid >= D.NUM.PASS) return [
-      ...lines(D.FINAL.normalPassMom, 'mom', 'Mẹ', 2500),
-      { wait: 4500, do: () => finishWithEnding('normal_pass') },
-    ];
+    const premium = getPlanId() === 'premium';
+    const hasWebCert = !!(S.flags.webTrusted && S.flags.milDone);
+    const endingId = pickEnding(S, premium, hasWebCert);
+    const avg = avgScore(S);
+
+    const wrapUp = {
+      wait: 3600,
+      do: async () => {
+        if (!S || !active) { finishWithEnding(endingId); return; }
+        await stage.exitLaptopToFloor();
+        if (!S || !active) return;
+        await stage.say(D.CUTSCENES.chapter4Close({ S, endingId, avg, grade: S.grade || 10 }));
+        if (!S || !active) return;
+        finishWithEnding(endingId);
+      },
+    };
+
+    if (endingId === 'bad01') {
+      return [
+        ...lines(D.FINAL.badLeakMom, 'mom', 'Mẹ', 2200),
+        wrapUp,
+      ];
+    }
+    if (endingId === 'bad03' && S.flags.sentMeme) {
+      return [
+        ...lines(D.FINAL.badTrustTeacher, 'teacher', D.WHO.teacher, 2200),
+        wrapUp,
+      ];
+    }
+    if (endingId === 'secret01' || endingId === 'secret02') {
+      return [
+        ...lines(D.FINAL.secretTeacher, 'teacher', D.WHO.teacher, 2200),
+        ...lines(D.FINAL.secretMom, 'mom', 'Mẹ', 1600),
+        wrapUp,
+      ];
+    }
+    if (endingId.startsWith('good') || endingId.startsWith('neutral')) {
+      return [
+        ...lines(D.FINAL.normalPassMom, 'mom', 'Mẹ', 2200),
+        wrapUp,
+      ];
+    }
     return [
-      ...lines(D.FINAL.normalFailMom, 'mom', 'Mẹ', 2500),
-      { wait: 4500, do: () => finishWithEnding('normal_fail') },
+      ...lines(D.FINAL.normalFailMom, 'mom', 'Mẹ', 2200),
+      wrapUp,
     ];
   }
 
-  // ---------- Lựa chọn (chỉ số ẩn: người chơi không thấy con số) ----------
-  const clamp = (n) => Math.max(0, Math.min(100, n));
+  // ---------- Lựa chọn theo phong cách hộp thoại ----------
+  async function runEvent(id, flagKey = 'ev_' + id) {
+    if (!S || !active || S.flags[flagKey]) return false;
+    const ev = EVENTS[id];
+    if (!ev) return false;
+    const i = await stage.choose({
+      who: ev.voice,
+      speaker: ev.who,
+      role: ev.role,
+      emotion: ev.emotion,
+      text: ev.text,
+      options: ev.opts.map((o) => o.t),
+      after: ev.opts.map((o) => o.say),
+    });
+    const o = ev.opts[i];
+    if (!S || !active || !o) return false;
+    S.flags[flagKey] = true;
+    S.flags['ev_' + id] = true;
+    Object.entries(o.fx || {}).forEach(([k, v]) => {
+      S.stats[k] = clamp((typeof S.stats[k] === 'number' ? S.stats[k] : 50) + v);
+    });
+    Object.entries(o.flags || {}).forEach(([k, v]) => { S.flags[k] = (S.flags[k] || 0) + v; });
+    save();
+    refreshQuest();
+    syncActors();
+    return true;
+  }
+
   async function runEvents(list) {
     for (const id of list) {
-      if (!S || S.flags['ev_' + id]) continue;
-      const ev = EVENTS[id];
-      const i = await stage.choose({ title: ev.who, text: ev.text, options: ev.opts.map((o) => o.t), after: ev.opts.map((o) => o.say) });
-      const o = ev.opts[i];
-      if (!S) return;
-      S.flags['ev_' + id] = true;
-      Object.entries(o.fx || {}).forEach(([k, v]) => { S.stats[k] = clamp(S.stats[k] + v); });
-      Object.entries(o.flags || {}).forEach(([k, v]) => { S.flags[k] = (S.flags[k] || 0) + v; });
-      save();
+      if (!S || !active) return;
+      await runEvent(id);
     }
   }
 
   // ---------- Ending ----------
   function finishWithEnding(id) {
     if (!S) return;
-    if (id === 'bad1') id = 'bad02';
-    else if (id === 'bad2') id = S.flags.leak ? 'bad01' : 'bad03';
-    else if (id === 'normal_pass' || id === 'normal_fail' || id === 'secret') id = pickEnding(S, getPlanId() === 'premium');
-    if (!active) { S.pendingEnding = id; save(); return; } // đang ở menu: hiện khi bấm Tiếp tục
+    if (!active) { S.pendingEnding = id; save(); return; }
     showEnding(id);
   }
   function showEnding(id) {
-    const e = D.ENDINGS[id];
+    const e = D.ENDINGS[id] || D.ENDINGS.neutral01;
     const name = S ? S.name : '';
+    const summary = buildJourneySummary(S, getPlanId() === 'premium');
     runners.forEach((r) => clearTimeout(r.timer));
     runners = [];
     unlockEnding(id);
     clearSave();
     S = null;
     stage.setQuest(null);
-    stage.showEnding({ id, ...e, certificate: id.startsWith('secret') ? name : null });
+    stage.showEnding({ id, ...e, summary, certificate: id.startsWith('secret') ? name : null });
   }
 
   // ---------- Ngày mới ----------
@@ -224,7 +362,253 @@ export function createStory(stage) {
     setStep(`d${n}_check`);
   }
 
-  // ---------- Sự kiện từ Zalo / bài kiểm tra / A.I ----------
+  // ---------- Tương tác trực tiếp với NPC tại Nhà / Trường / Lớp 10A7 ----------
+  async function interactNpc(npc, place) {
+    if (!npc) return;
+    npc.talking = true;
+    npc.human.holding = false;
+    npc.human.setTalking(true);
+    npc.human.setAction('talk');
+
+    const restore = () => {
+      npc.talking = false;
+      npc.human.setTalking(false);
+      npc.human.setAction(npc.defaultAction || 'idle');
+      syncActors();
+    };
+
+    try {
+      if (!S || !active || busy) {
+        const side = D.getSideInteraction(npc.id, S, place);
+        npc.human.setAction(side.action || 'talk');
+        await stage.say(side.lines);
+        return;
+      }
+
+      // 1. Prologue tại Nhà (Ngày 1 sáng)
+      if (S.step === 'p1_home') {
+        if (npc.id === 'mom' && !S.flags.ev_proMom) {
+          await runEvent('proMom');
+          return;
+        }
+        if (npc.id === 'dad' && !S.flags.ev_proDad) {
+          await runEvent('proDad');
+          return;
+        }
+      }
+
+      // 2. Prologue tại Trường & Lớp 10A7 (Ngày 1)
+      if (S.step === 'p1_school' && npc.id === 'tuan' && !S.flags.ev_proTuan) {
+        npc.human.setAction('wave');
+        await runEvent('proTuan');
+        return;
+      }
+      if (S.step === 'p1_class' && npc.id === 'teacher' && !S.flags.ev_proTeacher) {
+        busy = true;
+        try {
+          await runEvent('proTeacher');
+          if (!S || !active) return;
+          restore();
+          await stage.blackIn(850);
+          if (!S || !active) return;
+          setTimeOfDay('evening');
+          await stage.caption(D.CAPTIONS.day1Evening);
+          if (!S || !active) return;
+          beginDay(1);
+          await stage.toHome();
+          return;
+        } finally {
+          busy = false;
+        }
+      }
+
+      // 3. Chương 1 · Ngày 2 trên Lớp 10A7 (gặp Thầy T & Tuấn trực tiếp)
+      if (S.step === 'd2_class' && place === 'class') {
+        let progressed = false;
+        if (npc.id === 'teacher' && !S.flags.ev_c1_teacherDone) {
+          await runEvent(getTeacherCheckEventId(S.flags), 'ev_c1_teacherDone');
+          progressed = true;
+        } else if (npc.id === 'tuan' && !S.flags.ev_bffHelp) {
+          await runEvent('bffHelp');
+          progressed = true;
+        }
+        if (progressed && S && active && S.flags.ev_c1_teacherDone && S.flags.ev_bffHelp) {
+          busy = true;
+          try {
+            restore();
+            await stage.blackIn(850);
+            if (!S || !active) return;
+            setTimeOfDay('evening');
+            await stage.caption(D.CAPTIONS.day2Evening);
+            if (!S || !active) return;
+            beginDay(2);
+            await stage.toHome();
+            return;
+          } finally {
+            busy = false;
+          }
+        }
+        if (progressed) return;
+      }
+
+      // 4. Ngày 2 chiều/tối tại Nhà: gặp Mẹ nói chuyện lời hứa 50.000đ
+      if (S.day === 2 && /^d2_(check|exam|react|sleep)$/.test(S.step) && npc.id === 'mom' && !S.flags.ev_mom) {
+        await runEvent('mom');
+        return;
+      }
+
+      // 5. Ngày 3 buổi chiều tại Sân trường & Lớp 10A7
+      if (S.step === 'd3_campus') {
+        let progressed = false;
+        if (place === 'school' && npc.id === 'tuan' && !S.flags.ev_friend) {
+          await runEvent('friend');
+          progressed = true;
+        } else if (place === 'class' && npc.id === 'co_h' && !S.flags.ev_teacher) {
+          await runEvent('teacher');
+          progressed = true;
+        } else if (place === 'class' && npc.id === 'ban_n' && !S.flags.ev_mate) {
+          await runEvent('mate');
+          progressed = true;
+        }
+        if (progressed && S && active && S.flags.ev_friend && S.flags.ev_teacher && S.flags.ev_mate) {
+          busy = true;
+          try {
+            restore();
+            await stage.blackIn(850);
+            if (!S || !active) return;
+            setTimeOfDay('evening');
+            await stage.caption(D.CAPTIONS.day3Evening);
+            if (!S || !active) return;
+            beginDay(3);
+            await stage.toHome();
+            return;
+          } finally {
+            busy = false;
+          }
+        }
+        if (progressed) return;
+      }
+
+      // 6. Ngày 3 tối tại Nhà: Mẹ hỏi thăm về việc dùng máy tính
+      if (S.day === 3 && /^d3_(check|exam|react|sleep)$/.test(S.step) && npc.id === 'mom' && !S.flags.ev_momTalk) {
+        await runEvent('momTalk');
+        return;
+      }
+
+      // 7. Tương tác riêng theo bối cảnh, ngày & cảm xúc
+      const side = D.getSideInteraction(npc.id, S, place);
+      npc.human.setAction(side.action || 'talk');
+      await stage.say(side.lines);
+    } finally {
+      restore();
+    }
+  }
+
+  function onEnterPlace(place) {
+    if (!S || !active) return;
+    if (place === 'school' && S.step === 'p1_home') {
+      setStep('p1_school');
+    } else if (place === 'class' && (S.step === 'p1_home' || S.step === 'p1_school')) {
+      setStep('p1_class');
+    } else {
+      syncActors();
+    }
+  }
+
+  // ---------- Website cổng trường & Cuộc thi AI là triệu phú ----------
+  async function startWebsiteContest() {
+    if (!S || !active || busy || S.flags.milDone) return;
+    busy = true;
+    try {
+      await stage.exitLaptopToFloor();
+      if (!S || !active) return;
+      await runEvents(['milPrep']);
+      if (!S || !active) return;
+
+      const milRes = await stage.runMillionaire();
+      if (!S || !active) return;
+
+      const correct = (milRes && milRes.correct) || 0;
+      const total = (milRes && milRes.total) || 15;
+      const usedAI = !!(milRes && milRes.usedAI);
+      const bonusCash = Math.min(200000, correct * 15000);
+      if (bonusCash > 0) addMoney(bonusCash);
+
+      S.flags.milDone = true;
+      S.flags.milCorrect = correct;
+      S.flags.milUsedAI = usedAI;
+      if (usedAI) {
+        S.flags.usedAI = true;
+        S.stats.AD = clamp(S.stats.AD + 3);
+      }
+      S.stats.IQ = clamp(S.stats.IQ + Math.floor(correct / 2) + (correct >= 6 && !usedAI ? 2 : 0));
+      S.stats.TR = clamp(S.stats.TR + (correct >= 5 ? 4 : 1));
+      save();
+
+      await stage.say(D.CUTSCENES.day3AfterMil({ correct, total, usedAI }));
+      if (!S || !active) return;
+      await stage.blackIn(700);
+      if (!S || !active) return;
+      setTimeOfDay('evening');
+      await stage.caption(D.CAPTIONS.day3Campus);
+      if (!S || !active) return;
+      setStep('d3_campus');
+      await stage.toSchoolPlay();
+    } finally {
+      busy = false;
+    }
+  }
+
+  setWebsiteHooks({
+    getState: () => ({
+      playerName: S ? S.name : 'M',
+      grade: S ? String(S.grade) : '10',
+      registered: !!(S && S.flags.webRegistered),
+      safeInfo: !(S && S.flags.webSafeInfo === false),
+      checkedSource: !!(S && S.flags.webTrusted),
+      canStart: !!(S && !S.flags.milDone && (S.day === 3 || S.step === 'd3_contest')),
+      done: !!(S && S.flags.milDone),
+      timeOfDay: S ? S.timeOfDay : 'morning',
+    }),
+    onTrustCheck() {
+      if (!S || S.flags.webTrusted) return;
+      S.flags.webTrusted = true;
+      S.stats.IQ = clamp(S.stats.IQ + 3);
+      S.stats.RISK = clamp(S.stats.RISK - 3);
+      save();
+    },
+    onRegister({ safeInfo, checkedSource }) {
+      if (!S || S.flags.webRegistered) return;
+      S.flags.webRegistered = true;
+      S.flags.webSafeInfo = !!safeInfo;
+      if (checkedSource) S.flags.webTrusted = true;
+      if (safeInfo) {
+        S.stats.IQ = clamp(S.stats.IQ + 2);
+        S.stats.RISK = clamp(S.stats.RISK - 2);
+        zaloPost('class', {
+          from: 'them',
+          who: 'Cô H (GV Ngữ văn)',
+          text: `Đã xác nhận đăng ký "AI là triệu phú" cho em ${S.name} (${S.grade}A7). Hẹn gặp em tại vòng thi Ngày 3!`,
+        });
+      } else {
+        S.stats.RISK = clamp(S.stats.RISK + 28);
+        S.stats.TR = clamp(S.stats.TR - 4);
+        zaloPost('mom', {
+          from: 'them',
+          who: 'Mẹ',
+          text: 'Mẹ thấy trên mạng có tin nhắn lạ hỏi số nhà—khi đăng ký hoạt động trường con đừng điền SĐT gia đình hay mật khẩu nhé!',
+        });
+      }
+      save();
+    },
+    onStartContest() {
+      if (S && active && !busy && !S.flags.milDone && (S.day === 3 || S.step === 'd3_contest')) {
+        startWebsiteContest();
+      }
+    },
+  });
+
+  // ---------- Zalo / Kiểm tra / AI ----------
   zaloOnOpen((channelId) => {
     if (!S || !active || channelId !== 'class') return;
     if (/^d\d_check$/.test(S.step)) {
@@ -242,13 +626,16 @@ export function createStory(stage) {
     if (!S || !active || S.step !== `d${S.day}_exam` || dayCfg().subject !== subjectId) return;
     const score = result && typeof result.score === 'number' ? result.score : 0;
     S.scores[subjectId] = score;
+    if (score < D.NUM.PASS) S.stats.TR = clamp(S.stats.TR - 4);
+    else if (score >= D.NUM.GREAT) S.stats.IQ = clamp(S.stats.IQ + 3);
+    save();
     setStep(`d${S.day}_react`);
     startSeq('react', { day: S.day, score });
   });
 
   onInsufficient((planId) => {
     if (!S || !active) return;
-    if (planId === 'premium' && S.step === 'd3_exam' && !S.flags.memeTriggered && !S.flags.noMeme) {
+    if (planId === 'premium' && (S.step === 'd2_exam' || S.step === 'd3_exam') && !S.flags.memeTriggered && !S.flags.noMeme) {
       S.flags.memeTriggered = true;
       save();
       startSeq('meme');
@@ -260,6 +647,8 @@ export function createStory(stage) {
     if (img.id === 'meme') {
       if (S.flags.sentMeme) { startSeq('bffSay', { text: D.MEME.bffAlready }); return; }
       S.flags.sentMeme = true;
+      S.stats.TR = clamp(S.stats.TR - 15);
+      S.stats.RISK = clamp(S.stats.RISK + 22);
       save();
       startSeq('memeSent');
       setTimeout(() => { if (S && active && !busy) runEvents(SCHEDULE.afterMeme); }, 9000);
@@ -272,7 +661,7 @@ export function createStory(stage) {
     onUsed() {
       if (!S || !active) return;
       S.flags.usedAI = true;
-      if ((S.flags.aiUses || 0) < 10) { S.flags.aiUses = (S.flags.aiUses || 0) + 1; S.stats.AD = clamp(S.stats.AD + 1.5); }
+      if ((S.flags.aiUses || 0) < 10) { S.flags.aiUses = (S.flags.aiUses || 0) + 1; S.stats.AD = clamp(S.stats.AD + 2); }
       save();
     },
     onImage(photoId) {
@@ -288,7 +677,7 @@ export function createStory(stage) {
     },
   });
 
-  // ---------- Thi giữa kì ----------
+  // ---------- Thi cuối học kỳ ----------
   const midData = () => ({
     name: S.name,
     grade: S.grade,
@@ -301,13 +690,19 @@ export function createStory(stage) {
     onSubmit: submitMidterm,
   });
 
+  async function enterMidtermWithReflection() {
+    await stage.toClassroom(midData(), D.CUTSCENES.day4PreExam(S));
+  }
+
   async function submitMidterm() {
     if (busy || !S || S.step !== 'm_exam') return;
     busy = true;
     const res = gradeMidterm(buildMidtermQuestions(S.grade, S.mid.items), S.mid.answers, D.NUM.MIDTERM_POINT);
-    S.scores.midterm = res.score; // chưa hiện điểm; điểm chỉ hiện trong bảng của thầy
+    S.scores.midterm = res.score;
     save();
     await stage.blackIn(1200);
+    if (!S || !active) { busy = false; return; }
+    setTimeOfDay('evening');
     const cap = stage.caption(D.CAPTIONS.afterExam);
     stage.leaveClassroom();
     const rows = D.MIDTERM.classmates.map((r) => [...r]);
@@ -318,33 +713,109 @@ export function createStory(stage) {
     });
     setStep('m_results');
     await cap;
+    if (!S || !active) { busy = false; return; }
     await stage.toHome();
     busy = false;
   }
 
-  // ---------- Đi ngủ ----------
+  // ---------- Đi ngủ & chuyển sang sự kiện ngày mới ----------
   const canSleep = () => !!S && active && !busy && /^d\d_sleep$/.test(S.step);
 
   async function sleep() {
     if (!canSleep()) return;
     busy = true;
-    const n = S.day;
-    await runEvents(SCHEDULE['sleep' + n] || []);
-    if (n === 3 && getPlanId() === 'premium') await runEvents(SCHEDULE.premium);
-    if (!S) { busy = false; return; }
-    await stage.lieDown();
-    await stage.blackIn(1400);
-    const cap = stage.caption(n < 3 ? D.CAPTIONS.newDay : D.CAPTIONS.midterm);
-    if (n < 3) {
-      beginDay(n + 1);
-    } else {
+    try {
+      const n = S.day;
+      if (n === 2) {
+        await runEvents(SCHEDULE.sleep2);
+        if (S && S.flags.acceptedMoney && !S.flags.ev_leak) {
+          await runEvents(SCHEDULE.afterMeme);
+        }
+        if (S && active && getPlanId() !== 'premium' && !S.flags.ev_verifyInfo) {
+          await runEvents(SCHEDULE.verify);
+        }
+      } else if (n === 3) {
+        await runEvents(SCHEDULE.sleep3);
+        if (S && active) {
+          await runEvents(getPlanId() === 'premium' ? SCHEDULE.premium : SCHEDULE.verify);
+        }
+      }
+      if (!S || !active) return;
+
+      await stage.lieDown();
+      if (!S || !active) return;
+      await stage.blackIn(1300);
+      if (!S || !active) return;
+
+      if (n === 1) {
+        // Ngày 2: Sự kiện bắt buộc 1 (Đi học trễ) -> Đạp xe -> Thầy T đứng đón ở cổng -> Lên Lớp 10A7 gặp Thầy T & Tuấn
+        setTimeOfDay('morning');
+        await stage.caption(D.CAPTIONS.newDay);
+        if (!S || !active) return;
+        await stage.toHome();
+        if (!S || !active) return;
+        await stage.playAlarm();
+        if (!S || !active) return;
+        await stage.say(D.CUTSCENES.day2Alarm);
+        if (!S || !active) return;
+        await runEvents(['lateMorning']);
+        if (!S || !active) return;
+
+        const bikeRes = await stage.runBike();
+        if (!S || !active) return;
+        if (bikeRes && bikeRes.won && !S.flags.delayedMorning) {
+          const delta = bikeRes.crashes === 0 ? 5 : Math.max(1, 4 - bikeRes.crashes);
+          S.stats.TR = clamp(S.stats.TR + delta);
+        } else {
+          S.flags.lateDay2 = 1;
+          S.stats.TR = clamp(S.stats.TR - 3);
+        }
+        save();
+
+        gateBriefing = true;
+        syncActors();
+        await stage.toSchoolSpawn();
+        if (!S || !active) return;
+        await stage.say(D.CUTSCENES.day2Arrival(bikeRes || { won: false, crashes: 0 }));
+        if (!S || !active) return;
+        if (!bikeRes || !bikeRes.won || S.flags.delayedMorning || bikeRes.crashes >= 3) {
+          await runEvents(['lateGate']);
+          if (!S || !active) return;
+        }
+        gateBriefing = false;
+        S.day = 2;
+        setStep('d2_class');
+        await stage.say(D.CUTSCENES.day2ToSchoolHint);
+        if (!S || !active) return;
+        if (stage.resumePlay) stage.resumePlay();
+        return;
+      }
+
+      if (n === 2) {
+        // Ngày 3: Mở vòng thi chính thức "AI là triệu phú" qua Website trên máy tính
+        setTimeOfDay('morning');
+        await stage.caption(D.CAPTIONS.day3Morning);
+        if (!S || !active) return;
+        S.day = 3;
+        setStep('d3_contest');
+        await stage.toHome();
+        if (!S || !active) return;
+        await stage.say(D.CUTSCENES.day3MorningGuide);
+        return;
+      }
+
+      // Ngày 4: Thi cuối học kỳ tại lớp 10A7
+      setTimeOfDay('morning');
+      await stage.caption(D.CAPTIONS.midterm);
+      if (!S || !active) return;
       S.day = 4;
       S.mid = { items: generateMidtermItems(S.grade), answers: {} };
       setStep('m_exam');
+      await enterMidtermWithReflection();
+    } finally {
+      gateBriefing = false;
+      busy = false;
     }
-    await cap;
-    if (n < 3) await stage.toHome(); else await stage.toClassroom(midData());
-    busy = false;
   }
 
   // ---------- Điều khiển từ main.js / menu ----------
@@ -361,6 +832,7 @@ export function createStory(stage) {
     runners = [];
     clearSave();
     S = null;
+    gateBriefing = false;
     resetEconomy();
     resetAIProgress();
     resetPhotos();
@@ -370,14 +842,33 @@ export function createStory(stage) {
 
   return {
     hasProgress: () => !!S,
-    getInfo: () => (S ? { name: S.name, grade: S.grade, day: S.day } : null),
+    getInfo: () => (S ? { name: S.name, grade: S.grade, day: S.day, timeOfDay: S.timeOfDay } : null),
+    getTimeOfDay: () => (S ? S.timeOfDay : 'morning'),
+    getState: () => S,
     canSleep,
     sleep,
+    interactNpc,
+    onEnterPlace,
+    syncActors,
     resetAll,
 
     startNew({ grade, name }) {
       resetAll();
-      S = { v: 1, stats: { ...START_STATS }, name, grade, day: 1, step: 'd1_check', flags: {}, scores: {}, unlocked: {}, seqs: [], mid: null, pendingEnding: null };
+      S = {
+        v: 1,
+        stats: { ...START_STATS },
+        name,
+        grade,
+        day: 1,
+        timeOfDay: 'morning',
+        step: 'p1_home',
+        flags: {},
+        scores: {},
+        unlocked: {},
+        seqs: [],
+        mid: null,
+        pendingEnding: null,
+      };
       setExamGrade(grade, true);
       setExamPlayerName(name);
       zaloReset({ grade });
@@ -385,28 +876,32 @@ export function createStory(stage) {
       setUnlockedSubjects({});
       active = true;
       busy = false;
-      addPhoto('classmate'); // ảnh đã chụp từ trước nên có sẵn trong album (chỉ được nhắc tới ở ngày làm bài văn)
-      beginDay(1);
+      addPhoto('classmate');
+      setTimeOfDay('morning');
+      refreshQuest();
+      syncActors();
+      setTimeout(() => { if (S && active) stage.say(D.CUTSCENES.intro); }, 250);
     },
 
-    // Tiếp tục tiến trình đang dở
     resume() {
       if (!S) return;
       active = true;
       busy = false;
-      addPhoto('classmate'); // tiến trình cũ cũng có ảnh
+      addPhoto('classmate');
       applyContext();
+      setTimeOfDay(S.timeOfDay || 'morning');
       if (S.pendingEnding) { const id = S.pendingEnding; S.pendingEnding = null; showEnding(id); return; }
       refreshQuest();
+      syncActors();
       [...S.seqs].forEach((seq) => runSeq(seq));
-      if (S.step === 'm_exam') { busy = true; stage.toClassroom(midData()).then(() => { busy = false; }); }
+      if (S.step === 'm_exam') { busy = true; enterMidtermWithReflection().finally(() => { busy = false; }); }
     },
 
-    // Thoát ra menu: ngừng đếm giờ và cho các tin nhắn còn chờ đến luôn để tiến trình không bị lệch
     pause() {
       if (!S) { active = false; return; }
       active = false;
       busy = false;
+      gateBriefing = false;
       runners.forEach((r) => clearTimeout(r.timer));
       [...runners].forEach((r) => pump(r, true));
       stage.setQuest(null);

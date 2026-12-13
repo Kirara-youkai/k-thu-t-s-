@@ -6,8 +6,8 @@ import { fmtScore, fmtMoney } from './dialogue.js';
 const KEY = 'game3d.photos.v1';
 
 export const PHOTO_DEFS = {
-  classmate: { title: 'Ảnh bạn học', src: '/images/classmate.jpg', emoji: '🧑‍🎓', color: '#607d8b', file: 'classmate.jpg' },
-  meme: { title: 'Ảnh chế', src: '/images/meme.jpg', emoji: '😂', color: '#ef6c00', file: 'meme.jpg' },
+  classmate: { title: 'Ảnh bạn N (10A7)', src: '/images/classmate.jpg', emoji: '🧑‍🎓', color: '#4f6d7a', file: 'classmate.jpg' },
+  meme: { title: 'Ảnh cắt ghép đùa quá trớn', src: '/images/meme.jpg', emoji: '⚠️', color: '#d84315', file: 'meme.jpg' },
 };
 
 // ---------- Album (lưu danh sách id ảnh đã có trên máy) ----------
@@ -207,7 +207,7 @@ function drawCertificate(c, w, h, o) {
   c.fillText('HỌC SINH XUẤT SẮC', w / 2, 350);
   c.fillStyle = '#5d4037';
   c.font = 'italic 17px serif';
-  c.fillText('Vì đã tự học nghiêm túc, trung thực trong học tập', w / 2, 392);
+  c.fillText('Vì đã học tập chủ động, trung thực và làm chủ công nghệ AI', w / 2, 392);
 }
 
 // ---------- Lấy ảnh theo mô tả ----------

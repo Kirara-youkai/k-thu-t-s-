@@ -21,5 +21,24 @@ export function createScene() {
     renderer.setSize(innerWidth, innerHeight);
   });
 
-  return { scene, camera, renderer };
+  const SKY_COLORS = {
+    morning: 0xa8d4f0,
+    evening: 0xe89c6c,
+    night: 0x0b1326,
+  };
+  const EXPOSURE = {
+    morning: 1.1,
+    evening: 1.0,
+    night: 0.92,
+  };
+
+  return {
+    scene,
+    camera,
+    renderer,
+    setTimeOfDay(period = 'morning') {
+      scene.background.setHex(SKY_COLORS[period] ?? SKY_COLORS.morning);
+      renderer.toneMappingExposure = EXPOSURE[period] ?? 1.1;
+    },
+  };
 }

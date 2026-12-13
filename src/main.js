@@ -1,4 +1,4 @@
-// Điểm khởi động: ghép phòng, người chơi, menu và laptop lại với nhau.
+// Điểm khởi động: ghép thế giới 3D, nhân vật, hộp thoại Undertale, cốt truyện và các mini-game.
 import * as THREE from 'three';
 import { createScene } from './scene.js';
 import { createRoom, ROOM } from './room.js';
@@ -6,7 +6,7 @@ import { createPlayer } from './player.js';
 import { createUI } from './ui.js';
 import { createDesktop } from './desktop.js';
 import { createNotebook } from './notebook.js';
-import { setScene, playStep, playJump, playLand } from './audio.js';
+import { setScene, playStep, playJump, playLand, playAlarm } from './audio.js';
 import { setMusicPlace, showMusicCard } from './music.js';
 import { createStory } from './story.js';
 import { createClassroom } from './classroom.js';
@@ -17,12 +17,13 @@ import { createMillionaire } from './millionaire.js';
 import { createCat } from './cat.js';
 import { createTravelMenu } from './travel.js';
 import { createMidterm } from './midterm.js';
+import { createDialogBox } from './dialogbox.js';
 import { imageURL } from './images.js';
 
-const { scene, camera, renderer } = createScene();
+const { scene, camera, renderer, setTimeOfDay: setSceneTime } = createScene();
 const room = createRoom(scene);
-const house = createHouse(scene, { roomColliders: room.colliders }); // phòng khách, bếp, nhà vệ sinh, cửa
-const school = createSchool(scene);                                   // ngôi trường (chỉ hiện khi đang ở trường)
+const house = createHouse(scene, { roomColliders: room.colliders });
+const school = createSchool(scene);
 const player = createPlayer(camera, renderer.domElement, {
   bounds: house.bounds,
   colliders: house.colliders,
@@ -47,35 +48,38 @@ const classroom = createClassroom(scene);
 const midterm = createMidterm(paperEl);
 const travelEl = $('travel');
 const crosshairEl = $('crosshair');
+const dialog = createDialogBox($('dialog-ui'));
 
 // Con mèo sống trong phòng ngủ
 const cat = createCat(scene, { rects: room.colliders, bounds: ROOM, start: { x: -0.2, z: 0.6 } });
 function hideClassroom() { classroom.setVisible(false); }
 
-// Hai không gian người chơi đi lại được: nhà và trường học
+// Ba không gian người chơi đi lại được: nhà, trường học và lớp học (tầng 2)
 const HOME_WORLD = { bounds: house.bounds, colliders: house.colliders, spawn: { x: 0.3, z: 1.2, yaw: 0 } };
 const SCHOOL_WORLD = { bounds: school.bounds, colliders: school.colliders, spawn: school.spawn };
 const CLASS_WORLD = { bounds: classroom.bounds, colliders: classroom.colliders, spawn: classroom.spawn };
-let place = 'home'; // 'home' | 'school' | 'class' (đi lại trong lớp 10A7)
+let place = 'home'; // 'home' | 'school' | 'class'
+
 function setPlace(id) {
   place = id;
   school.setVisible(id === 'school');
   if (id === 'class') { classroom.setMode('free'); classroom.setVisible(true); }
   else if (state !== 'classroom') classroom.setVisible(false);
   player.setWorld(id === 'school' ? SCHOOL_WORLD : id === 'class' ? CLASS_WORLD : HOME_WORLD);
+  story.onEnterPlace(id);
 }
 
-const HINT_PLAY = 'Bấm vào cảnh để nhìn quanh. W A S D đi, Shift chạy, Space nhảy. F: dùng laptop (gần bàn học), đi ngủ (gần giường, lúc đến giờ), mở / đóng cửa, xoa đầu mèo (hoặc bấm chuột trái vào mèo). Mở cửa chính rồi bước ra ngoài để chọn địa điểm. Esc thả chuột.';
-const HINT_SCHOOL = 'W A S D đi, Shift chạy, Space nhảy. Đi dạo sân bóng rổ, sân bóng đá, hồ bơi, nhà thi đấu, thư viện. Đi bộ thẳng vào các lớp ở tòa B, cầu thang ở hai đầu tòa nhà. Muốn đi nơi khác thì đi ra cổng trường. Esc thả chuột.';
-const HINT_FREECLASS = 'Lớp 10A7 của bạn. W A S D đi lại, ra cửa sau lớp (góc phải phía sau) để về sân trường. Esc thả chuột.';
-const HINT_CLASS = 'Làm bài kiểm tra giữa kì trên tờ giấy. Cuộn để xem hết 80 câu, bấm Nộp bài khi làm xong.';
+const HINT_PLAY = 'Bấm vào cảnh để xoay góc nhìn. W A S D đi, Shift chạy, Space nhảy. F: dùng laptop, nói chuyện với Bố/Mẹ, mở cửa, kiểm tra xe đạp, xoa đầu mèo. Ra cổng sân nhà để đến trường (ban ngày). Esc thả chuột.';
+const HINT_SCHOOL = 'W A S D đi, Shift chạy, Space nhảy. F: trò chuyện với thầy cô/bạn bè (tìm biểu tượng vàng !) hoặc vào LỚP 10A7 (tầng 2 tòa B, phòng thứ 2 từ phải qua). Ra cổng trường để về nhà. Esc thả chuột.';
+const HINT_FREECLASS = 'Lớp học tầng 2 của bạn. W A S D đi lại, nhấn F để trò chuyện với Thầy T, Cô H, Tuấn, Hùng, Bạn N. Bước ra cửa sau lớp (góc phải) để quay lại hành lang tầng 2. Esc thả chuột.';
+const HINT_CLASS = 'Làm bài thi cuối học kỳ trên tờ giấy. Cuộn để xem hết 80 câu, bấm Nộp bài khi làm xong.';
 const HINT_LAPTOP = 'E (khi không đang gõ) hoặc nút bên dưới: chuyển sang ghi bài vào vở. Esc: rời khỏi bàn học.';
 const HINT_NOTEBOOK = 'Bấm vào trang vở để viết. E (khi không đang gõ) hoặc nút bên dưới: quay lại laptop. Esc: rời khỏi bàn học.';
 
-// 'menu' | 'playing' | 'moving' (đang chuyển cảnh camera) | 'laptop' | 'notebook' | 'travel' (đang chọn địa điểm)
+// 'menu' | 'playing' | 'moving' | 'laptop' | 'notebook' | 'travel' | 'cutscene' | 'classroom'
 let state = 'menu';
 
-// ---------- Camera tween (animation ngồi xuống / đứng lên / zoom vào màn hình) ----------
+// ---------- Camera tween ----------
 const tmpCam = new THREE.PerspectiveCamera();
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -105,23 +109,20 @@ function stepTween(dt) {
 
 // ---------- Ngồi vào bàn học ----------
 const CHAIR = { x: 0.4, z: -0.95 };
-let poses = null; // { seated, close (laptop), notebook, standing }
+let poses = null;
 
 function nearDesk() {
   const p = player.getPosition();
   return Math.hypot(p.x - CHAIR.x, p.z - CHAIR.z) < 1.5 && p.feet < 0.3;
 }
 
-// Gần giường (kể cả đang đứng trên giường) thì có thể đi ngủ
 function nearBed() {
   const p = player.getPosition();
   const dx = Math.max(Math.abs(p.x + 1.9) - 0.6, 0);
   const dz = Math.max(Math.abs(p.z + 1.0) - 1.0, 0);
-  return Math.hypot(dx, dz) < 0.9 && p.feet < 1.5; // (tầng 2 không tính)
+  return Math.hypot(dx, dz) < 0.9 && p.feet < 1.5;
 }
 
-// Đặt khung giao diện (laptop / vở) đúng lên mặt phẳng 3D tương ứng:
-// chiếu 4 góc của mặt phẳng ra tọa độ pixel rồi co giãn giao diện cho vừa khít.
 function placeOverlay(mesh, hw, hh, containerEl, innerEl, designWidth) {
   camera.updateMatrixWorld();
   mesh.updateWorldMatrix(true, false);
@@ -138,7 +139,6 @@ function placeOverlay(mesh, hw, hh, containerEl, innerEl, designWidth) {
   });
   innerEl.style.transform = 'scale(' + (maxX - minX) / designWidth + ')';
 }
-// Kích thước nửa màn hình / nửa trang vở khớp PlaneGeometry trong room.js
 const placeScreen = () => placeOverlay(room.laptop.display, 0.152, 0.095, screenEl, $('desktop-os'), 960);
 const placeNotebook = () => placeOverlay(room.notebook.spread, 0.17, 0.1025, notebookEl, $('notebook-ui'), 1020);
 
@@ -160,7 +160,6 @@ function enterLaptop() {
   poses = {
     seated: poseFacing(new THREE.Vector3(CHAIR.x, 1.15, -1.0), center),
     close: poseFacing(center.clone().addScaledVector(normal, 0.2), center),
-    // Nhìn thẳng xuống trang vở; "lên" của camera là phía sau bàn để chữ không bị ngược
     notebook: poseFacing(nbCenter.clone().add(new THREE.Vector3(0, 0.21, 0)), nbCenter, [0, 0, -1]),
     standing: poseFacing(new THREE.Vector3(CHAIR.x, 1.7, -0.3), new THREE.Vector3(CHAIR.x, 1.7, -3)),
   };
@@ -174,7 +173,6 @@ function hideOverlay(view) {
   switchBtn.hidden = true;
 }
 
-// Hiện màn hình laptop hoặc trang vở sau khi camera đã đến nơi
 function arrive(view) {
   state = view;
   if (view === 'laptop') { placeScreen(); screenEl.classList.add('on'); desktop.open(); }
@@ -184,7 +182,6 @@ function arrive(view) {
   switchBtn.hidden = false;
 }
 
-// E: đổi qua lại giữa laptop và vở
 function switchView() {
   if (state !== 'laptop' && state !== 'notebook') return;
   const to = state === 'laptop' ? 'notebook' : 'laptop';
@@ -211,19 +208,31 @@ function leaveLaptop() {
     }));
 }
 
-// Đang gõ chữ trong ô nhập thì phím E là chữ "e", không phải lệnh chuyển
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const atDesk = state === 'laptop' || state === 'notebook';
-  if (e.code === 'KeyF' && state === 'playing' && place === 'home' && story.canSleep() && nearBed()) story.sleep();
-  else if (e.code === 'KeyF' && state === 'playing' && place === 'home' && nearDesk()) enterLaptop();
-  else if (e.code === 'KeyF' && state === 'playing' && place === 'home' && nearDoor()) house.toggleDoor(nearDoor(), player.getPosition());
-  else if (e.code === 'KeyF' && state === 'playing' && place === 'home' && house.nearestNpc(player.getPosition())) npcSay(house.nearestNpc(player.getPosition()));
-  else if (e.code === 'KeyF' && state === 'playing' && place === 'home' && catInReach()) cat.pet();
-  else if (e.code === 'KeyF' && state === 'playing' && place === 'school' && school.atClassDoor(player.getPosition())) goClass(true);
-  else if (e.code === 'KeyE' && atDesk && !isTyping(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey) switchView();
+  if (e.code === 'KeyF' && state === 'playing') {
+    const pp = player.getPosition();
+    if (place === 'home') {
+      const door = nearDoor();
+      const npc = house.nearestNpc(pp);
+      if (story.canSleep() && nearBed()) story.sleep();
+      else if (nearDesk()) enterLaptop();
+      else if (npc && !door) talkToNpc(npc);
+      else if (door) house.toggleDoor(door, pp);
+      else if (house.nearBike(pp)) inspectBike();
+      else if (catInReach()) cat.pet();
+    } else if (place === 'school') {
+      const npc = school.nearestNpc(pp);
+      if (npc) talkToNpc(npc);
+      else if (school.atClassDoor(pp)) goClass(true);
+    } else if (place === 'class') {
+      const npc = classroom.nearestNpc(pp);
+      if (npc) talkToNpc(npc);
+    }
+  } else if (e.code === 'KeyE' && atDesk && !isTyping(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey) switchView();
   else if (e.code === 'Escape' && atDesk) leaveLaptop();
 });
 switchBtn.addEventListener('click', switchView);
@@ -242,13 +251,19 @@ function resetLaptopUI() {
   promptEl.hidden = true;
 }
 
-// ---------- Chuyển cảnh (màn hình đen, chữ, ngủ, lớp học) ----------
+// ---------- Chuyển cảnh & Hộp thoại Undertale ----------
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const setCutscene = (on) => document.body.classList.toggle('cutscene', on);
 const tweenTo = (to, dur) => new Promise((res) => startTween(to, dur, res));
 
+let bikeResolver = null;
+let milResolver = null;
+let alarmShake = 0;
+
 async function blackIn(ms = 1200) {
+  state = 'cutscene';
+  player.setEnabled(false);
+  promptEl.hidden = true;
   setCutscene(true);
   fadeEl.style.transitionDuration = ms + 'ms';
   fadeEl.classList.add('on');
@@ -259,35 +274,41 @@ async function blackOut(ms = 1200) {
   fadeEl.classList.remove('on');
   await wait(ms + 50);
 }
-// Chữ hiện dần trên nền đen, giữ một lúc rồi mờ đi (màn hình vẫn đen)
 async function caption(text) {
   fadeText.textContent = text;
   fadeText.classList.add('on');
-  await wait(1200 + 2200);
+  await wait(1200 + 2100);
   fadeText.classList.remove('on');
-  await wait(1200);
+  await wait(1100);
 }
 
 function setQuest(model) {
   if (!model) { questEl.hidden = true; questEl.innerHTML = ''; return; }
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lastTodo = model.items.map((i) => i.done).lastIndexOf(false);
   questEl.innerHTML = '<h4>' + esc(model.title) + '</h4><ul>' +
     model.items.map((it, i) => '<li class="' + (it.done ? 'done' : i === lastTodo ? 'now' : '') + '">' + esc(it.text) + '</li>').join('') + '</ul>';
   questEl.hidden = false;
 }
 
-// Mọi thứ cần dọn khi về menu / bắt đầu lại
 function cleanScenes() {
   resetLaptopUI();
+  dialog.close();
+  document.body.classList.remove('in-dialog');
+  alarmShake = 0;
+  if (bikeResolver) { const r = bikeResolver; bikeResolver = null; r({ won: false, crashes: 0 }); }
+  if (milResolver) { const r = milResolver; milResolver = null; r({ correct: 0, total: 15, prize: 0, won: false }); }
+  if (bike.isOpen()) bike.close();
+  if (millionaire.isOpen()) millionaire.close();
   tween = null;
-  moveToken++;           // huỷ chuyến đi đang dở (nếu có)
+  moveToken++;
   travel.hide();
   place = 'home';
   school.setVisible(false);
   house.resetDoors();
+  syncActors(null);
   cat.reset();
   crosshairEl.hidden = true;
-  npcBubble.hidden = true;
   midterm.close();
   hideClassroom();
   endingEl.hidden = true;
@@ -297,29 +318,146 @@ function cleanScenes() {
   setCutscene(false);
 }
 
-// Hộp thoại lựa chọn: hiện câu hỏi + các nút, chọn xong hiện lời phản hồi rồi mới đóng
-function choose({ title, text, options, after }) {
-  return new Promise((resolve) => {
-    document.exitPointerLock();
-    const box = document.createElement('div');
-    box.className = 'choice-box';
-    const done = (i) => {
-      box.innerHTML = '<h4>' + esc(title) + '</h4><p>' + esc(after[i] || '') + '</p><button class="choice-btn">Tiếp tục</button>';
-      box.querySelector('button').onclick = () => { box.remove(); resolve(i); };
-    };
-    box.innerHTML = '<h4>' + esc(title) + '</h4><p>' + esc(text) + '</p>' + options.map((o, i) => '<button class="choice-btn" data-i="' + i + '">' + esc(o) + '</button>').join('');
-    box.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => done(+b.dataset.i); });
-    document.body.appendChild(box);
-  });
+// Hộp thoại Undertale (chuỗi lời thoại hoặc lựa chọn rẽ nhánh)
+async function dialogSay(lines) {
+  const wasPlaying = state === 'playing';
+  if (wasPlaying) state = 'cutscene';
+  player.setEnabled(false);
+  document.exitPointerLock();
+  promptEl.hidden = true;
+  crosshairEl.hidden = true;
+  document.body.classList.add('in-dialog');
+  try {
+    await dialog.say(lines);
+  } finally {
+    document.body.classList.remove('in-dialog');
+    if (wasPlaying && state === 'cutscene' && endingEl.hidden && !travel.isOpen()) {
+      resumePlay();
+    }
+  }
+}
+
+async function dialogChoose(cfg) {
+  const wasPlaying = state === 'playing';
+  if (wasPlaying) state = 'cutscene';
+  player.setEnabled(false);
+  document.exitPointerLock();
+  promptEl.hidden = true;
+  crosshairEl.hidden = true;
+  document.body.classList.add('in-dialog');
+  try {
+    return await dialog.choose(cfg);
+  } finally {
+    document.body.classList.remove('in-dialog');
+    if (wasPlaying && state === 'cutscene' && endingEl.hidden && !travel.isOpen()) {
+      resumePlay();
+    }
+  }
+}
+
+function applyTimeOfDay(period = 'morning') {
+  setSceneTime(period);
+  room.setTimeOfDay(period);
+  house.setTimeOfDay(period);
+  school.setTimeOfDay(period);
+  classroom.setTimeOfDay(period);
+}
+
+function syncActors(S, { gateBriefing = false } = {}) {
+  house.resetNpcStates();
+  school.resetNpcStates();
+  classroom.resetNpcStates();
+  if (!S) return;
+  const f = S.flags || {};
+  const st = S.stats || { IQ: 50, AD: 30, TR: 50, RISK: 0 };
+  const step = S.step || '';
+
+  // Nhà (Mẹ, Bố)
+  if (step === 'p1_home') {
+    house.setNpcState('mom', { marker: f.ev_proMom ? 'chat' : 'quest' });
+    house.setNpcState('dad', { marker: f.ev_proDad ? null : 'chat' });
+  } else if (S.day === 2 && /^d2_(check|exam|react|sleep)$/.test(step) && !f.ev_mom) {
+    house.setNpcState('mom', { marker: 'quest' });
+  } else if (S.day === 3 && /^d3_(check|exam|react|sleep)$/.test(step) && !f.ev_momTalk) {
+    house.setNpcState('mom', { marker: 'quest' });
+  }
+  if (f.snapped) house.setNpcState('mom', { action: 'sad' });
+
+  // Trường học
+  if (gateBriefing) {
+    school.setNpcState('teacher', { pos: [23.0, 0, 41.2], rotY: 0, action: 'think', marker: 'quest' });
+    school.setNpcState('tuan', { pos: [24.5, 0, 41.6], rotY: -0.25, action: 'idle' });
+  } else if (step === 'p1_school') {
+    school.setNpcState('tuan', { action: 'wave', marker: f.ev_proTuan ? 'chat' : 'quest' });
+    school.setNpcState('ban_n', { action: 'read', marker: 'chat' });
+    school.setNpcState('co_h', { marker: 'chat' });
+    school.setNpcState('hung', { marker: 'chat' });
+    school.setNpcState('teacher', { marker: 'chat' });
+  } else if (step === 'd2_class') {
+    school.setNpcState('teacher', { visible: false });
+    school.setNpcState('tuan', { visible: false });
+    school.setNpcState('hung', { marker: 'chat' });
+    school.setNpcState('ban_n', { action: 'read', marker: 'chat' });
+    school.setNpcState('co_h', { marker: 'chat' });
+  } else if (step === 'd3_campus') {
+    const tuanMood = (st.AD >= 45 || f.gaveAnswer || f.trustedAI || f.ignoredBff) ? 'sad' : 'think';
+    school.setNpcState('tuan', { action: tuanMood, marker: f.ev_friend ? 'chat' : 'quest' });
+    school.setNpcState('co_h', { visible: false });
+    school.setNpcState('ban_n', { visible: false });
+  } else {
+    if (f.ignoredBff) school.setNpcState('tuan', { action: 'sad' });
+    if (f.sentMeme) school.setNpcState('ban_n', { action: 'sad' });
+  }
+
+  // Lớp 10A7
+  if (step === 'p1_class') {
+    classroom.setNpcState('teacher', { marker: 'quest' });
+    classroom.setNpcState('co_h', { marker: 'chat' });
+    classroom.setNpcState('hung', { marker: 'chat' });
+    classroom.setNpcState('ban_n', { action: 'read', marker: 'chat' });
+    classroom.setNpcState('tuan', { action: 'wave', marker: 'chat' });
+  } else if (step === 'd2_class') {
+    classroom.setNpcState('teacher', { marker: f.ev_c1_teacherDone ? null : 'quest' });
+    classroom.setNpcState('tuan', { action: f.ev_bffHelp ? 'idle' : 'think', marker: f.ev_bffHelp ? null : 'quest' });
+    classroom.setNpcState('co_h', { marker: 'chat' });
+    classroom.setNpcState('hung', { marker: 'chat' });
+    classroom.setNpcState('ban_n', { action: 'read', marker: 'chat' });
+  } else if (step === 'd3_campus') {
+    classroom.setNpcState('tuan', { visible: false });
+    classroom.setNpcState('co_h', { marker: f.ev_teacher ? null : 'quest' });
+    classroom.setNpcState('ban_n', { action: f.sentMeme ? 'sad' : 'read', marker: f.ev_mate ? null : 'quest' });
+  } else {
+    if (f.ignoredBff) classroom.setNpcState('tuan', { action: 'sad' });
+    if (f.sentMeme) classroom.setNpcState('ban_n', { action: 'sad' });
+  }
 }
 
 const stage = {
-  choose,
+  say: dialogSay,
+  choose: dialogChoose,
   setQuest,
+  setTimeOfDay: applyTimeOfDay,
+  syncActors,
+  resumePlay,
+  refreshBrowser: () => desktop.refreshBrowser(),
+  async exitLaptopToFloor() {
+    tween = null;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    screenEl.classList.remove('on');
+    desktop.close();
+    notebookEl.classList.remove('on');
+    notebook.close();
+    switchBtn.hidden = true;
+    promptEl.hidden = true;
+    state = 'cutscene';
+    player.setPose(CHAIR.x, -0.3, 0, 0);
+    player.setEnabled(false);
+    document.exitPointerLock();
+  },
   blackIn,
+  blackOut,
   caption,
 
-  // Nằm xuống giường
   async lieDown() {
     state = 'cutscene';
     setCutscene(true);
@@ -332,7 +470,16 @@ const stage = {
     await tweenTo(lie, 1.4);
   },
 
-  // Về lại phòng (đứng ở chỗ xuất phát) rồi sáng dần
+  async playAlarm() {
+    state = 'cutscene';
+    player.setEnabled(false);
+    document.exitPointerLock();
+    playAlarm();
+    alarmShake = 1.6;
+    await wait(1650);
+    alarmShake = 0;
+  },
+
   async toHome() {
     midterm.close();
     hideClassroom();
@@ -344,12 +491,38 @@ const stage = {
     hintEl.textContent = HINT_PLAY;
     await blackOut(1200);
     setCutscene(false);
-    const p = renderer.domElement.requestPointerLock();
-    if (p && p.catch) p.catch(() => {});
+    if (!dialog.isOpen()) {
+      const p = renderer.domElement.requestPointerLock();
+      if (p && p.catch) p.catch(() => {});
+    }
   },
 
-  // Vào lớp học, ngồi vào chỗ và mở tờ giấy thi
-  async toClassroom(data) {
+  async toSchoolSpawn() {
+    midterm.close();
+    hideClassroom();
+    resetLaptopUI();
+    travel.hide();
+    setPlace('school');
+    player.setPose(school.spawn.x, school.spawn.z, 0, 0, 0);
+    player.setEnabled(false);
+    state = 'cutscene';
+    await blackOut(800);
+    setCutscene(false);
+  },
+
+  async toSchoolPlay() {
+    midterm.close();
+    hideClassroom();
+    resetLaptopUI();
+    travel.hide();
+    setPlace('school');
+    player.setPose(school.spawn.x, school.spawn.z, 0, 0, 0);
+    await blackOut(900);
+    setCutscene(false);
+    resumePlay();
+  },
+
+  async toClassroom(data, preLines = null) {
     resetLaptopUI();
     state = 'classroom';
     setCutscene(true);
@@ -363,7 +536,6 @@ const stage = {
     camera.position.copy(pose.pos);
     camera.quaternion.copy(pose.quat);
     hintEl.textContent = HINT_CLASS;
-    midterm.open(data);
     if (!fadeEl.classList.contains('on')) {
       fadeEl.style.transitionDuration = '0ms';
       fadeEl.classList.add('on');
@@ -371,6 +543,10 @@ const stage = {
     }
     await blackOut(1200);
     setCutscene(false);
+    if (preLines && preLines.length) {
+      await dialogSay(preLines);
+    }
+    midterm.open(data);
   },
 
   leaveClassroom() {
@@ -378,9 +554,24 @@ const stage = {
     hideClassroom();
   },
 
-  // Màn hình kết thúc
+  runBike() {
+    return new Promise((resolve) => {
+      bikeResolver = resolve;
+      startBike();
+    });
+  },
+
+  runMillionaire() {
+    return new Promise((resolve) => {
+      milResolver = resolve;
+      startMillionaire();
+    });
+  },
+
   showEnding(e) {
     resetLaptopUI();
+    dialog.close();
+    document.body.classList.remove('in-dialog');
     travel.hide();
     moveToken++;
     state = 'cutscene';
@@ -392,6 +583,11 @@ const stage = {
     endingEl.querySelector('.end-tag').textContent = e.title;
     endingEl.querySelector('.end-name').textContent = e.name;
     endingEl.querySelector('.end-text').textContent = e.text;
+    const sumEl = endingEl.querySelector('.end-summary');
+    if (sumEl) {
+      sumEl.hidden = !e.summary;
+      sumEl.textContent = e.summary || '';
+    }
     const cert = endingEl.querySelector('.end-cert');
     cert.hidden = !e.certificate;
     if (e.certificate) cert.src = imageURL({ kind: 'certificate', name: e.certificate });
@@ -401,24 +597,29 @@ const stage = {
 
 const story = createStory(stage);
 
+// ---------- Giao tiếp với NPC & Xe đạp ----------
+async function talkToNpc(npc) {
+  if (!npc || dialog.isOpen()) return;
+  await story.interactNpc(npc, place);
+}
+
+async function inspectBike() {
+  await dialogSay([
+    {
+      who: 'player',
+      speaker: 'Xe đạp của bạn',
+      role: 'Ngoài hiên nhà',
+      emotion: 'normal',
+      text: 'Chiếc xe đạp đồng hành tới trường mỗi sáng. Khi có sự kiện vội buổi sáng, nhớ đội mũ bảo hiểm và đi đúng làn đường nhé!',
+    },
+  ]);
+}
+
 // ---------- Bước ra cửa: chọn địa điểm ----------
 let moveToken = 0;
 const travel = createTravelMenu(travelEl, { onPick: (id) => travelTo(id), onCancel: () => stayHere() });
 const raycaster = new THREE.Raycaster();
 const screenCenter = new THREE.Vector2(0, 0);
-// Lời nói của bố / mẹ hiện ở giữa phía dưới màn hình vài giây
-const npcBubble = document.createElement('div');
-npcBubble.id = 'npc-say'; npcBubble.hidden = true;
-document.body.append(npcBubble);
-let npcBubbleTimer = 0;
-function npcSay(n) {
-  npcBubble.textContent = '';
-  const who = document.createElement('b'); who.textContent = n.name + ': ';
-  npcBubble.append(who, document.createTextNode(house.talk(n)));
-  npcBubble.hidden = false;
-  clearTimeout(npcBubbleTimer);
-  npcBubbleTimer = setTimeout(() => { npcBubble.hidden = true; }, 4200);
-}
 const nearDoor = () => house.nearestDoor(player.getPosition());
 const inBedroom = (p) => p.feet < 1.5 && p.x > ROOM.minX - 0.1 && p.x < ROOM.maxX + 0.1 && p.z > ROOM.minZ && p.z < ROOM.maxZ + 0.1;
 
@@ -428,7 +629,7 @@ function openTravel() {
   document.exitPointerLock();
   promptEl.hidden = true;
   crosshairEl.hidden = true;
-  travel.show(place);
+  travel.show(place, { timeOfDay: story.getTimeOfDay() });
 }
 
 function resumePlay() {
@@ -439,7 +640,6 @@ function resumePlay() {
   if (p && p.catch) p.catch(() => {});
 }
 
-// Không đi đâu nữa: lùi lại khỏi cửa một chút rồi chơi tiếp
 function stayHere() {
   travel.hide();
   if (place === 'school') player.setPose(school.spawn.x, school.spawn.z, 0, 0);
@@ -447,10 +647,20 @@ function stayHere() {
   resumePlay();
 }
 
-// Mini game đạp xe (bản thử): chơi xong quay về đúng chỗ đang đứng
-const bike = createBikeGame($('bike'), { onExit: () => backFromBike() });
-// Mini game Ai là triệu phú (bản thử): sân khấu riêng ở xa, camera do mini game điều khiển
-const millionaire = createMillionaire(scene, $('mil'), { camera, onExit: () => backFromBike() });
+const bike = createBikeGame($('bike'), {
+  onExit: (res) => {
+    if (bikeResolver) { const r = bikeResolver; bikeResolver = null; r(res || { won: false, crashes: 0 }); }
+    else backFromBike();
+  },
+});
+const millionaire = createMillionaire(scene, $('mil'), {
+  camera,
+  onExit: (res) => {
+    if (milResolver) { const r = milResolver; milResolver = null; r(res || { correct: 0, total: 15, prize: 0, won: false }); }
+    else backFromBike();
+  },
+});
+
 function startMillionaire() {
   moveToken++;
   travel.hide();
@@ -488,7 +698,6 @@ async function travelTo(id) {
   if (token !== moveToken) return;
   setPlace(id);
   if (id === 'home') {
-    // vừa đi từ trường về: đứng trong nhà, sau cánh cửa chính vừa mở
     house.frontDoor.setOpen(true, true);
     player.setPose(house.spawnInside.x, house.spawnInside.z, 0, 0);
   }
@@ -498,7 +707,7 @@ async function travelTo(id) {
   resumePlay();
 }
 
-// Vào lớp 10A7 (into = true) hoặc bước ra sân trường (into = false)
+// Vào lớp 10A7 (tầng 2, into = true) hoặc bước ra hành lang tầng 2 (into = false)
 async function goClass(into) {
   const token = ++moveToken;
   promptEl.hidden = true;
@@ -514,7 +723,7 @@ async function goClass(into) {
     player.setPose(classroom.spawn.x, classroom.spawn.z, 0, 0);
   } else {
     setPlace('school');
-    player.setPose(school.classExit.x, school.classExit.z, school.classExit.yaw, 0);
+    player.setPose(school.classExit.x, school.classExit.z, school.classExit.yaw, 0, school.classExit.feet);
   }
   await blackOut(450);
   if (token !== moveToken) return;
@@ -522,7 +731,6 @@ async function goClass(into) {
   resumePlay();
 }
 
-// Mèo trong tầm xoa đầu: đứng gần, hoặc đang ngắm trúng nó
 function aimingAtCat() {
   camera.updateMatrixWorld();
   raycaster.setFromCamera(screenCenter, camera);
@@ -533,7 +741,6 @@ function catInReach() {
   if (!inBedroom(p)) return false;
   return cat.distanceTo(p.x, p.z) < 1.9 || aimingAtCat();
 }
-// Bấm chuột trái vào mèo (đang khóa chuột thì ngắm giữa màn hình, chưa khóa thì theo con trỏ)
 renderer.domElement.addEventListener('mousedown', (e) => {
   if (e.button !== 0 || state !== 'playing' || place !== 'home') return;
   const locked = document.pointerLockElement === renderer.domElement;
@@ -546,7 +753,8 @@ renderer.domElement.addEventListener('mousedown', (e) => {
 // ---------- Menu ----------
 function enterGame() {
   cleanScenes();
-  desktop.closeAll(); // đóng các cửa sổ cũ để bài kiểm tra / Zalo nạp lại đúng dữ liệu
+  desktop.closeAll();
+  applyTimeOfDay('morning');
   state = 'playing';
   setScene('game');
   hintEl.textContent = HINT_PLAY;
@@ -575,59 +783,68 @@ const ui = createUI({
 });
 endingEl.querySelector('.end-btn').addEventListener('click', () => { backToMenu(); ui.show('menu'); });
 
-// Muốn thêm model ngoài: dùng loader.js, đặt file .glb vào public/models/
-// import { loadModel } from './loader.js';
-// loadModel(scene, '/models/ten-file.glb', { position: [0, 0, 0] });
-
-// Chỉ dùng khi chạy thử (npm run dev), không có trong bản build
 if (import.meta.env && import.meta.env.DEV) {
-  window.__game = { enterClass: () => goClass(true), showMusicCard, camera, player, cat, house, school, bike, millionaire, travelTo, openTravel, get state() { return state; }, get place() { return place; } };
+  window.__game = { enterClass: () => goClass(true), showMusicCard, camera, player, cat, house, school, bike, millionaire, travelTo, openTravel, dialog, get state() { return state; }, get place() { return place; } };
 }
 
 const clock = new THREE.Clock();
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05);
   document.body.classList.toggle('at-laptop', state === 'laptop' || state === 'notebook');
-  document.body.classList.toggle('minigame', millionaire.isOpen() || bike.isOpen()); // ẩn HUD chính khi đang chơi mini game
-  // Nhạc nền mp3: chỉ phát khi đi lại ở nhà / trường (menu, phòng thi, mini game, màn ending thì tắt)
+  document.body.classList.toggle('minigame', millionaire.isOpen() || bike.isOpen());
   setMusicPlace(state === 'menu' || state === 'classroom' || !endingEl.hidden || millionaire.isOpen() || bike.isOpen() ? null : place === 'class' ? 'school' : place);
 
   if (state === 'menu') {
-    // Phía sau menu: camera đứng ở góc phòng, quay chậm qua lại cho đẹp
     const t = clock.elapsedTime;
     camera.position.set(1.7, 1.6, 1.6);
     camera.rotation.set(-0.08, 0.65 + Math.sin(t * 0.2) * 0.3, 0, 'YXZ');
   } else if (state === 'playing') {
     player.update(dt);
+    const pp = player.getPosition();
     if (place === 'home') {
       const bed = story.canSleep() && nearBed();
       const door = nearDoor();
+      const npc = house.nearestNpc(pp);
       if (bed) { promptText.textContent = 'để đi ngủ'; promptEl.hidden = false; }
       else if (nearDesk()) { promptText.textContent = 'để ngồi vào bàn học'; promptEl.hidden = false; }
-      else if (house.nearestNpc(player.getPosition()) && !door) { promptText.textContent = 'để nói chuyện với ' + house.nearestNpc(player.getPosition()).name.toLowerCase(); promptEl.hidden = false; }
+      else if (npc && !door) { promptText.textContent = 'để nói chuyện với ' + npc.name; promptEl.hidden = false; }
       else if (door) { promptText.textContent = (door.open ? 'để đóng ' : 'để mở ') + door.name; promptEl.hidden = false; }
+      else if (house.nearBike(pp)) { promptText.textContent = 'để kiểm tra xe đạp'; promptEl.hidden = false; }
       else if (!cat.isSpinning() && catInReach()) { promptText.textContent = 'để xoa đầu mèo (hoặc bấm chuột trái)'; promptEl.hidden = false; }
       else promptEl.hidden = true;
-      if (house.atExit(player.getPosition())) openTravel();
+      if (house.atExit(pp)) openTravel();
     } else if (place === 'school') {
-      const pp = player.getPosition();
+      const npc = school.nearestNpc(pp);
       if (school.atExit(pp)) openTravel();
-      else if (school.atClassDoor(pp)) { promptText.textContent = 'để vào lớp 10A7'; promptEl.hidden = false; }
+      else if (npc) { promptText.textContent = 'để nói chuyện với ' + npc.name; promptEl.hidden = false; }
+      else if (school.atClassDoor(pp)) {
+        const info = story.getInfo();
+        promptText.textContent = `để vào lớp ${info ? info.grade : 10}A7 (tầng 2)`;
+        promptEl.hidden = false;
+      }
       else promptEl.hidden = true;
     } else {
-      promptEl.hidden = true;
-      if (classroom.atDoor(player.getPosition())) goClass(false);
+      const npc = classroom.nearestNpc(pp);
+      if (npc) { promptText.textContent = 'để nói chuyện với ' + npc.name; promptEl.hidden = false; }
+      else promptEl.hidden = true;
+      if (classroom.atDoor(pp)) goClass(false);
     }
   } else if (tween) {
     stepTween(dt);
+  } else if (alarmShake > 0) {
+    alarmShake = Math.max(0, alarmShake - dt);
+    const t = clock.elapsedTime;
+    camera.rotation.z = Math.sin(t * 28) * 0.035;
+    camera.position.y = 1.68 + Math.sin(t * 22) * 0.015;
   }
 
   if (millionaire.isOpen()) millionaire.update(dt);
   room.update(dt);
-  house.update(dt, place === 'home' ? player.getPosition() : null);
-  school.update(dt);
-  classroom.update(dt);
-  { const pp = player.getPosition(); cat.update(dt, place === 'home' && inBedroom(pp) ? pp : null); }
+  const pp = player.getPosition();
+  house.update(dt, place === 'home' ? pp : null);
+  school.update(dt, place === 'school' ? pp : null);
+  classroom.update(dt, place === 'class' ? pp : null);
+  cat.update(dt, place === 'home' && inBedroom(pp) ? pp : null);
   crosshairEl.hidden = state !== 'playing';
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
