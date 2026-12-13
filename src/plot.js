@@ -1,4 +1,4 @@
-// Hệ thống chỉ số ẩn, sự kiện phân nhánh và 12 Ending cho LIFE CHAPTERS:
+// Hệ thống chỉ số ẩn, sự kiện phân nhánh và 12 Ending cho KINETIC MIND:
 // IQ (tư duy độc lập), AD (mức độ phụ thuộc AI), TR (độ tin tưởng của gia đình/bạn bè/thầy cô), RISK (rủi ro dữ liệu cá nhân).
 export const START_STATS = { IQ: 50, AD: 30, TR: 50, RISK: 0 };
 
@@ -549,7 +549,7 @@ export const avgScore = (S) => {
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
 };
 
-// Thứ tự ưu tiên 12 Ending theo thiết kế LIFE CHAPTERS:
+// Thứ tự ưu tiên 12 Ending theo thiết kế KINETIC MIND:
 // - Hậu quả dữ liệu cá nhân/quyền riêng tư được xét trước.
 // - Mua Premium KHÔNG BAO GIỜ là điều kiện để đạt Good/Secret Ending.
 export function pickEnding(S, premium, hasWebsiteCert = false) {

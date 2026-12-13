@@ -64,16 +64,16 @@ export const QUIZ_BANK = {
       { id: 'm_38', level: 'advanced', q: 'Giới hạn lim (x → +∞) (√(x² + 3x) - x) bằng:', options: ['3/2', '1/2', '3', '0'], answer: 0 },
       { id: 'm_39', level: 'advanced', q: 'Có bao nhiêu tiếp tuyến của đồ thị hàm số y = x³ - 3x² + 2 song song với đường thẳng y = 9x + 1?', options: ['1', '2', '3', '0'], answer: 1 },
       { id: 'm_40', level: 'advanced', q: 'Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh a, SA ⊥ (ABCD) và SA = a. Khoảng cách từ A đến mặt phẳng (SBC) bằng:', options: ['a√3 / 2', 'a', 'a / 2', 'a√2 / 2'], answer: 3 },
-      { id: 'm_41', level: 'advanced', q: 'Gieo một con xúc xắc cân đối, đồng chất 3 lần liên tiếp. Xác suất để tổng số chấm của 3 lần gieo bằng 10 là:', options: ['1/8', '5/36', '1/6', '1/9'], answer: 0 },
-      { id: 'm_42', level: 'advanced', q: 'Tìm giá trị nhỏ nhất của hàm số y = x + 4/x với x > 0:', options: ['4', '2', '8', '1'], answer: 0 },
-      { id: 'm_43', level: 'advanced', q: 'Nghiệm của phương trình sin x + √3 cos x = 2 là:', options: ['x = π/3 + k2π', 'x = π/6 + k2π', 'x = 2π/3 + k2π', 'Vô nghiệm'], answer: 0 },
+      { id: 'm_41', level: 'advanced', q: 'Gieo một con xúc xắc cân đối, đồng chất 3 lần liên tiếp. Xác suất để tổng số chấm của 3 lần gieo bằng 10 là:', options: ['5/36', '1/8', '1/6', '1/9'], answer: 1 },
+      { id: 'm_42', level: 'advanced', q: 'Tìm giá trị nhỏ nhất của hàm số y = x + 4/x với x > 0:', options: ['2', '8', '4', '1'], answer: 2 },
+      { id: 'm_43', level: 'advanced', q: 'Nghiệm của phương trình sin x + √3 cos x = 2 là:', options: ['x = π/6 + k2π', 'x = 2π/3 + k2π', 'Vô nghiệm', 'x = π/3 + k2π'], answer: 3 },
       { id: 'm_44', level: 'advanced', q: 'Cho cấp số cộng có u₁ = 1, d = 3. Tìm n để tổng Sₙ = 117:', options: ['n = 8', 'n = 9', 'n = 10', 'n = 12'], answer: 1 },
-      { id: 'm_45', level: 'advanced', q: 'Giới hạn lim (x → 1) (√(x + 3) - 2) / (x - 1) bằng:', options: ['1/4', '1/2', '1', '2'], answer: 0 },
-      { id: 'm_46', level: 'advanced', q: 'Cho hình chóp S.ABCD có đáy là hình bình hành. Giao tuyến của (SAB) và (SCD) song song với:', options: ['AB và CD', 'AD và BC', 'AC', 'BD'], answer: 0 },
-      { id: 'm_47', level: 'advanced', q: 'Đạo hàm của hàm số y = e^(2x + 1) là:', options: ['2e^(2x + 1)', 'e^(2x + 1)', '(2x + 1)e^(2x)', '2e^(2x)'], answer: 0 },
-      { id: 'm_48', level: 'advanced', q: 'Số nghiệm nguyên của bất phương trình log₂(x - 1) ≤ 3 là:', options: ['8', '9', '7', '6'], answer: 0 },
-      { id: 'm_49', level: 'advanced', q: 'Tổng của cấp số nhân lùi vô hạn có u₁ = 4, q = -1/2 là:', options: ['8/3', '4', '2', '8'], answer: 0 },
-      { id: 'm_50', level: 'advanced', q: 'Cho hình lập phương ABCD.A\'B\'C\'D\' cạnh a. Góc giữa AC và B\'D\' bằng:', options: ['90°', '60°', '45°', '30°'], answer: 0 }
+      { id: 'm_45', level: 'advanced', q: 'Giới hạn lim (x → 1) (√(x + 3) - 2) / (x - 1) bằng:', options: ['1/2', '1', '1/4', '2'], answer: 2 },
+      { id: 'm_46', level: 'advanced', q: 'Cho hình chóp S.ABCD có đáy là hình bình hành. Giao tuyến của (SAB) và (SCD) song song với:', options: ['AD và BC', 'AC', 'BD', 'AB và CD'], answer: 3 },
+      { id: 'm_47', level: 'advanced', q: 'Đạo hàm của hàm số y = e^(2x + 1) là:', options: ['e^(2x + 1)', '2e^(2x + 1)', '(2x + 1)e^(2x)', '2e^(2x)'], answer: 1 },
+      { id: 'm_48', level: 'advanced', q: 'Số nghiệm nguyên của bất phương trình log₂(x - 1) ≤ 3 là:', options: ['9', '7', '8', '6'], answer: 2 },
+      { id: 'm_49', level: 'advanced', q: 'Tổng của cấp số nhân lùi vô hạn có u₁ = 4, q = -1/2 là:', options: ['4', '2', '8', '8/3'], answer: 3 },
+      { id: 'm_50', level: 'advanced', q: 'Cho hình lập phương ABCD.A\'B\'C\'D\' cạnh a. Góc giữa AC và B\'D\' bằng:', options: ['60°', '90°', '45°', '30°'], answer: 1 }
     ]
   },
 
@@ -137,16 +137,16 @@ export const QUIZ_BANK = {
       { id: 'e_38', level: 'advanced', q: 'Hardly ___ the station when the train left.', options: ['did we reach', 'had we reached', 'we reached', 'we had reached'], answer: 1 },
       { id: 'e_39', level: 'advanced', q: 'Arrange the paragraph: a. Firstly, it increases the temperature of the Earth. / b. Global warming has become a serious problem for the whole world. / c. In conclusion, everyone should take action to reduce greenhouse gas emissions. / d. Secondly, it causes the sea level to rise and threatens coastal cities.', options: ['b - a - d - c', 'b - d - a - c', 'b - a - c - d', 'a - b - d - c'], answer: 0 },
       { id: 'e_40', level: 'advanced', q: 'It is essential that every student ___ the rules of the school.', options: ['follow', 'follows', 'followed', 'is following'], answer: 0 },
-      { id: 'e_41', level: 'advanced', q: 'He is interested ___ learning about traditional Vietnamese music.', options: ['in', 'on', 'at', 'for'], answer: 0 },
-      { id: 'e_42', level: 'advanced', q: 'Had I known about the traffic jam, I ___ earlier.', options: ['would have left', 'would leave', 'left', 'had left'], answer: 0 },
-      { id: 'e_43', level: 'advanced', q: 'Scarcely ___ the classroom when the bell rang.', options: ['had she entered', 'she had entered', 'did she enter', 'she entered'], answer: 0 },
-      { id: 'e_44', level: 'advanced', q: 'It is high time the government ___ stricter laws to protect wildlife.', options: ['passed', 'pass', 'passes', 'will pass'], answer: 0 },
-      { id: 'e_45', level: 'advanced', q: 'The report ___ by the committee before the deadline yesterday.', options: ['had been submitted', 'was submitting', 'has been submitted', 'submitted'], answer: 0 },
-      { id: 'e_46', level: 'advanced', q: 'No sooner ___ home than it started pouring with rain.', options: ['had we arrived', 'we had arrived', 'did we arrive', 'we arrived'], answer: 0 },
-      { id: 'e_47', level: 'advanced', q: '___ the heavy workload, she managed to finish all her assignments on time.', options: ['Notwithstanding', 'Although', 'Even though', 'Because'], answer: 0 },
-      { id: 'e_48', level: 'advanced', q: 'She accused him of ___ her idea without permission.', options: ['stealing', 'to steal', 'steal', 'stolen'], answer: 0 },
-      { id: 'e_49', level: 'advanced', q: 'The ancient temple, ___ in the 15th century, attracts thousands of visitors.', options: ['built', 'building', 'was built', 'to build'], answer: 0 },
-      { id: 'e_50', level: 'advanced', q: 'Seldom ___ such a breathtaking sunset over the bay.', options: ['have I seen', 'I have seen', 'did I see', 'I saw'], answer: 0 }
+      { id: 'e_41', level: 'advanced', q: 'He is interested ___ learning about traditional Vietnamese music.', options: ['on', 'in', 'at', 'for'], answer: 1 },
+      { id: 'e_42', level: 'advanced', q: 'Had I known about the traffic jam, I ___ earlier.', options: ['would leave', 'left', 'would have left', 'had left'], answer: 2 },
+      { id: 'e_43', level: 'advanced', q: 'Scarcely ___ the classroom when the bell rang.', options: ['she had entered', 'did she enter', 'she entered', 'had she entered'], answer: 3 },
+      { id: 'e_44', level: 'advanced', q: 'It is high time the government ___ stricter laws to protect wildlife.', options: ['pass', 'passed', 'passes', 'will pass'], answer: 1 },
+      { id: 'e_45', level: 'advanced', q: 'The report ___ by the committee before the deadline yesterday.', options: ['was submitting', 'has been submitted', 'had been submitted', 'submitted'], answer: 2 },
+      { id: 'e_46', level: 'advanced', q: 'No sooner ___ home than it started pouring with rain.', options: ['we had arrived', 'did we arrive', 'we arrived', 'had we arrived'], answer: 3 },
+      { id: 'e_47', level: 'advanced', q: '___ the heavy workload, she managed to finish all her assignments on time.', options: ['Although', 'Notwithstanding', 'Even though', 'Because'], answer: 1 },
+      { id: 'e_48', level: 'advanced', q: 'She accused him of ___ her idea without permission.', options: ['to steal', 'steal', 'stealing', 'stolen'], answer: 2 },
+      { id: 'e_49', level: 'advanced', q: 'The ancient temple, ___ in the 15th century, attracts thousands of visitors.', options: ['building', 'was built', 'to build', 'built'], answer: 3 },
+      { id: 'e_50', level: 'advanced', q: 'Seldom ___ such a breathtaking sunset over the bay.', options: ['I have seen', 'have I seen', 'did I see', 'I saw'], answer: 1 }
     ]
   }
 };

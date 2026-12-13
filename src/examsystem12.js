@@ -53,7 +53,7 @@ export const QUIZ_BANK = {
       { id: 'm_27', level: 'advanced', q: 'Tập hợp tất cả các giá trị của m để hàm số y = x³ - 3x² + mx + 1 đồng biến trên ℝ là:', options: ['m ≤ 3', 'm ≥ 1', 'm > 3', 'm ≥ 3'], answer: 3 },
       { id: 'm_28', level: 'advanced', q: 'Tìm m để giá trị lớn nhất của hàm số y = x³ - 3x + m trên đoạn [0; 2] bằng 5:', options: ['m = 3', 'm = 5', 'm = 1', 'm = 2'], answer: 0 },
       { id: 'm_29', level: 'advanced', q: 'Số đường tiệm cận (đứng và ngang) của đồ thị hàm số y = (x + 1) / √(x² - 1) là:', options: ['2', '4', '1', '3'], answer: 3 },
-      { id: 'm_30', level: 'advanced', q: 'Giá trị của tích phân ∫₀¹ x·eˣ dx bằng:', options: ['e', 'e - 1', '1', '0'], answer: 1 },
+      { id: 'm_30', level: 'advanced', q: 'Giá trị của tích phân ∫₀¹ x·eˣ dx bằng:', options: ['e', 'e - 1', '1', '0'], answer: 2 },
       { id: 'm_31', level: 'advanced', q: 'Diện tích hình phẳng giới hạn bởi đồ thị hai hàm số y = x² và y = x bằng:', options: ['1/12', '1/3', '1/6', '1/2'], answer: 2 },
       { id: 'm_32', level: 'advanced', q: 'Phương trình mặt phẳng đi qua ba điểm A(1; 0; 0), B(0; 2; 0), C(0; 0; 3) là:', options: ['2x + 3y + 6z - 6 = 0', '6x + 3y + 2z - 6 = 0', 'x + 2y + 3z - 1 = 0', '6x + 3y + 2z + 6 = 0'], answer: 1 },
       { id: 'm_33', level: 'advanced', q: 'Một hộp có 6 bi đỏ và 4 bi trắng. Lấy lần lượt 2 bi, không hoàn lại. Biết bi lấy lần đầu là bi đỏ, xác suất để bi lấy lần hai cũng là bi đỏ bằng:', options: ['1/2', '5/9', '2/3', '3/5'], answer: 1 },
@@ -137,16 +137,17 @@ export const QUIZ_BANK = {
       { id: 'e_38', level: 'advanced', q: 'Not until he left the company ___ how important his job was.', options: ['realised he', 'did he realise', 'he did realise', 'he realised'], answer: 1 },
       { id: 'e_39', level: 'advanced', q: 'Arrange the paragraph: a. Firstly, it helps students develop critical thinking skills. / b. Lifelong learning is essential in today\'s fast-changing world. / c. Therefore, everyone should keep learning throughout their lives. / d. Secondly, it helps workers adapt to new technologies.', options: ['b - d - a - c', 'b - a - d - c', 'a - b - d - c', 'd - a - b - c'], answer: 1 },
       { id: 'e_40', level: 'advanced', q: 'He is ___ talented a programmer that every company wants to hire him.', options: ['too', 'such', 'so', 'very'], answer: 2 },
-      { id: 'e_41', level: 'advanced', q: 'The manager has decided to ___ the new software across all departments.', options: ['roll out', 'put off', 'turn down', 'break out'], answer: 0 },
-      { id: 'e_42', level: 'advanced', q: 'Had she practiced more regularly, she ___ the speaking contest.', options: ['would have won', 'would win', 'had won', 'won'], answer: 0 },
+      { id: 'e_41', level: 'advanced', q: 'The manager has decided to ___ the new software across all departments.', options: ['put off', 'roll out', 'turn down', 'break out'], answer: 1 },
+      { id: 'e_42', level: 'advanced', q: 'Had she practiced more regularly, she ___ the speaking contest.', options: ['would win', 'had won', 'would have won', 'won'], answer: 2 },
       { id: 'e_43', level: 'advanced', q: 'Only after the exam ended ___ that she had forgotten to write her name.', options: ['she realised', 'did she realise', 'had she realised', 'she did realise'], answer: 1 },
-      { id: 'e_44', level: 'advanced', q: 'It is vital that every citizen ___ environmental regulations.', options: ['obey', 'obeys', 'obeyed', 'obeying'], answer: 0 },
+      { id: 'e_44', level: 'advanced', q: 'It is vital that every citizen ___ environmental regulations.', options: ['obeys', 'obeyed', 'obeying', 'obey'], answer: 3 },
       { id: 'e_45', level: 'advanced', q: 'The research ___, the scientists published their findings in a major journal.', options: ['completed', 'completing', 'having completed', 'being completed'], answer: 2 },
-      { id: 'e_46', level: 'advanced', q: '___ the rising cost of living, many young people still choose to live in big cities.', options: ['Despite', 'Although', 'Because of', 'Whereas'], answer: 0 },
-      { id: 'e_47', level: 'advanced', q: 'He denied ___ the confidential files from the server.', options: ['leaking', 'to leak', 'leak', 'leaked'], answer: 0 },
-      { id: 'e_48', level: 'advanced', q: 'The documentary, ___ last month, won first prize at the festival.', options: ['released', 'releasing', 'was released', 'to release'], answer: 0 },
+      { id: 'e_46', level: 'advanced', q: '___ the rising cost of living, many young people still choose to live in big cities.', options: ['Although', 'Despite', 'Because of', 'Whereas'], answer: 1 },
+      { id: 'e_47', level: 'advanced', q: 'He denied ___ the confidential files from the server.', options: ['to leak', 'leak', 'leaking', 'leaked'], answer: 2 },
+      { id: 'e_48', level: 'advanced', q: 'The documentary, ___ last month, won first prize at the festival.', options: ['releasing', 'was released', 'to release', 'released'], answer: 3 },
       { id: 'e_49', level: 'advanced', q: 'Little ___ that the decision would change her career path forever.', options: ['she knew', 'did she know', 'had she known', 'she had known'], answer: 1 },
-      { id: 'e_50', level: 'advanced', q: 'They suggested ___ renewable energy sources to reduce carbon emissions.', options: ['adopting', 'to adopt', 'adopt', 'adopted'], answer: 0 }
+      { id: 'e_50', level: 'advanced', q: 'They suggested ___ renewable energy sources to reduce carbon emissions.', options: ['to adopt', 'adopt', 'adopting', 'adopted'], answer: 2 },
+      { id: 'e_51', level: 'easy', q: 'Mark the word whose underlined part differs in pronunciation: ch(a)nge, innov(a)te, urb(a)n, c(a)pable.', options: ['change', 'innovate', 'urban', 'capable'], answer: 2 }
     ]
   }
 };

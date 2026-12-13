@@ -110,7 +110,7 @@ function setPlace(id) {
 const HINT_PLAY = 'Bấm vào cảnh để xoay góc nhìn. W A S D đi, Shift chạy, Space nhảy. F: dùng laptop, nói chuyện với Bố/Mẹ, mở cửa, kiểm tra xe đạp, xoa đầu mèo. Ra cổng sân nhà để đến trường (ban ngày). Esc thả chuột.';
 const HINT_SCHOOL = 'W A S D đi, Shift chạy, Space nhảy. F: trò chuyện với thầy cô/bạn bè (tìm biểu tượng vàng !) hoặc vào LỚP 10Ax (tầng 2 tòa B, phòng thứ 2 từ phải qua). Ra cổng trường để về nhà. Esc thả chuột.';
 const HINT_FREECLASS = 'Lớp học tầng 2 của bạn. W A S D đi lại, nhấn F để trò chuyện với Thầy T, Cô H, Tuấn, Hùng, Bạn N. Bước ra cửa sau lớp (góc phải) để quay lại hành lang tầng 2. Esc thả chuột.';
-const HINT_CLASS = 'Làm bài thi cuối học kỳ trên tờ giấy. Cuộn để xem hết 80 câu, bấm Nộp bài khi làm xong.';
+const HINT_CLASS = 'Làm bài thi cuối học kỳ theo định dạng THPT gồm 3 trang: Toán, Ngữ văn viết và Tiếng Anh. Chuyển trang ở thanh trên hoặc cuối đề, bấm Nộp bài khi làm xong.';
 const HINT_LAPTOP = 'E (khi không đang gõ) hoặc nút bên dưới: chuyển sang ghi bài vào vở. Esc: rời khỏi bàn học.';
 const HINT_NOTEBOOK = 'Bấm vào trang vở để viết. E (khi không đang gõ) hoặc nút bên dưới: quay lại laptop. Esc: rời khỏi bàn học.';
 

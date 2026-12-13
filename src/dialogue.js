@@ -1,5 +1,5 @@
 // ============================================================================
-// TOÀN BỘ LỜI THOẠI, CỐT TRUYỆN "LIFE CHAPTERS · NĂM HỌC MỚI" & 12 ENDING
+// TOÀN BỘ LỜI THOẠI, CỐT TRUYỆN "KINETIC MIND · NĂM HỌC MỚI" & 12 ENDING
 // ============================================================================
 
 export const NUM = {
@@ -156,7 +156,7 @@ export const CUTSCENES = {
     }
     if (st.AD >= 58 || f.copied) {
       return [
-        { who: 'player', speaker: 'Bạn', role: 'Lớp 10Ax · Trước giờ phát đề', emotion: 'worried', text: 'Không có máy tính hay AI bên cạnh nữa... Hy vọng những kiến thức mình kịp ôn lại tối qua đủ để làm tốt đề 80 câu này.' },
+        { who: 'player', speaker: 'Bạn', role: 'Lớp 10Ax · Trước giờ phát đề', emotion: 'worried', text: 'Không có máy tính hay AI bên cạnh nữa... Hy vọng những kiến thức mình kịp ôn lại tối qua đủ để làm tốt cả 3 tờ đề Toán – Ngữ văn – Tiếng Anh hôm nay.' },
       ];
     }
     return [

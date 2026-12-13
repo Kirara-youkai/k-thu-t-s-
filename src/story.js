@@ -1,4 +1,4 @@
-// Bộ máy cốt truyện LIFE CHAPTERS:
+// Bộ máy cốt truyện KINETIC MIND:
 // Prologue (Nhà -> Sân trường -> Lớp 10Ax) + Chương 1..4, tương tác nhân vật riêng,
 // hệ thống ngày/đêm, sự kiện đi học trễ, website & cuộc thi AI là triệu phú, 12 Ending.
 import * as D from './dialogue.js';
@@ -6,11 +6,11 @@ import { loadSave, writeSave, clearSave, unlockEnding } from './save.js';
 import { zaloReset, zaloEnsure, zaloPost, zaloOnOpen, zaloOnSend, zaloSetPlayerName, zaloSetAutoReply } from './zalo.js';
 import { addMoney, resetEconomy, onInsufficient, getPlanId } from './economy.js';
 import { START_STATS, EVENTS, SCHEDULE, getTeacherCheckEventId, avgScore, pickEnding, buildJourneySummary } from './plot.js';
-import { setUnlockedSubjects, onExamSubmit, resetExamStore, setExamGrade, setExamPlayerName } from './exam.js';
+import { setUnlockedSubjects, onExamSubmit, resetExamStore, setExamGrade, setExamPlayerName, getExamState } from './exam.js';
 import { addPhoto, resetPhotos } from './images.js';
 import { resetAIProgress, setAIHooks } from './chatgpt.js';
 import { setWebsiteHooks } from './desktop.js';
-import { generateMidtermItems, buildMidtermQuestions, gradeMidterm } from './examsystem.js';
+import { generateMidtermItems, buildMidtermQuestions, gradeMidterm, getEssayById, pickMidtermEssay } from './examsystem.js';
 
 const STEPS = ['check', 'exam', 'react', 'sleep'];
 const TIME_LABEL = { morning: '☀️ Sáng', evening: '🌇 Chiều tối', night: '🌙 Ban đêm' };
@@ -685,18 +685,58 @@ export function createStory(stage) {
     },
   });
 
-  // ---------- Thi cuối học kỳ ----------
-  const midData = () => ({
-    name: S.name,
-    grade: S.grade,
-    questions: buildMidtermQuestions(S.grade, S.mid.items),
-    answers: S.mid.answers,
-    onAnswer(i, choice) {
-      if (choice === null) delete S.mid.answers[i]; else S.mid.answers[i] = choice;
+  // ---------- Thi cuối học kỳ (3 trang THPT: Toán · Ngữ văn · Tiếng Anh) ----------
+  function ensureMidState() {
+    if (!S.mid || !Array.isArray(S.mid.items)) {
+      const onlineEssayId = getExamState()?.generatedEssay?.id || null;
+      S.mid = {
+        items: generateMidtermItems(S.grade),
+        essayId: pickMidtermEssay(onlineEssayId).id,
+        essay: '',
+        answers: {},
+        page: 0,
+      };
       save();
-    },
-    onSubmit: submitMidterm,
-  });
+    } else {
+      let dirty = false;
+      if (!S.mid.essayId) {
+        const onlineEssayId = getExamState()?.generatedEssay?.id || null;
+        S.mid.essayId = pickMidtermEssay(onlineEssayId).id;
+        dirty = true;
+      }
+      if (typeof S.mid.essay !== 'string') { S.mid.essay = ''; dirty = true; }
+      if (!S.mid.answers || typeof S.mid.answers !== 'object') { S.mid.answers = {}; dirty = true; }
+      if (!Number.isInteger(S.mid.page)) { S.mid.page = 0; dirty = true; }
+      if (dirty) save();
+    }
+    return S.mid;
+  }
+
+  const midData = () => {
+    const m = ensureMidState();
+    return {
+      name: S.name,
+      grade: S.grade,
+      questions: buildMidtermQuestions(S.grade, m.items),
+      essayTopic: getEssayById(m.essayId),
+      essay: m.essay,
+      answers: m.answers,
+      page: m.page,
+      onAnswer(i, choice) {
+        if (choice === null) delete m.answers[i]; else m.answers[i] = choice;
+        save();
+      },
+      onEssay(text) {
+        m.essay = text;
+        save();
+      },
+      onPage(nextPage) {
+        m.page = nextPage;
+        save();
+      },
+      onSubmit: submitMidterm,
+    };
+  };
 
   async function enterMidtermWithReflection() {
     await stage.toClassroom(midData(), D.CUTSCENES.day4PreExam(S));
@@ -705,7 +745,9 @@ export function createStory(stage) {
   async function submitMidterm() {
     if (busy || !S || S.step !== 'm_exam') return;
     busy = true;
-    const res = gradeMidterm(buildMidtermQuestions(S.grade, S.mid.items), S.mid.answers, D.NUM.MIDTERM_POINT);
+    const m = ensureMidState();
+    const essayTopic = getEssayById(m.essayId);
+    const res = gradeMidterm(buildMidtermQuestions(S.grade, m.items), m.answers, essayTopic, m.essay);
     S.scores.midterm = res.score;
     save();
     await stage.blackIn(1200);
@@ -715,8 +757,11 @@ export function createStory(stage) {
     stage.leaveClassroom();
     const rows = D.MIDTERM.classmates.map((r) => [...r]);
     rows.splice(D.MIDTERM.playerRow, 0, [S.name, res.score]);
+    const detail = res.essay
+      ? `${D.MIDTERM.resultText} (Toán: ${D.fmtScore(res.math.score)} · Ngữ văn: ${D.fmtScore(res.essay.score)} · Tiếng Anh: ${D.fmtScore(res.english.score)} → Trung bình: ${D.fmtScore(res.score)})`
+      : D.MIDTERM.resultText;
     zaloPost('class', {
-      from: 'them', who: D.WHO.teacher, text: D.MIDTERM.resultText,
+      from: 'them', who: D.WHO.teacher, text: detail,
       img: { kind: 'scoreboard', rows, highlight: D.MIDTERM.playerRow },
     });
     setStep('m_results');
@@ -821,7 +866,14 @@ export function createStory(stage) {
       await stage.caption(D.CAPTIONS.midterm);
       if (!S || !active) return;
       S.day = 4;
-      S.mid = { items: generateMidtermItems(S.grade), answers: {} };
+      const onlineEssayId = getExamState()?.generatedEssay?.id || null;
+      S.mid = {
+        items: generateMidtermItems(S.grade),
+        essayId: pickMidtermEssay(onlineEssayId).id,
+        essay: '',
+        answers: {},
+        page: 0,
+      };
       setStep('m_exam');
       await enterMidtermWithReflection();
     } finally {

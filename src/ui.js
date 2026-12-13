@@ -5,7 +5,7 @@ import { ENDINGS } from './dialogue.js';
 
 const HANDBOOK_TOPICS = {
   about: {
-    title: '📖 Về game · LIFE CHAPTERS · Năm học mới',
+    title: '📖 Về game · KINETIC MIND',
     sections: [
       {
         h: 'Bối cảnh & Hành trình',
@@ -105,8 +105,7 @@ export function createUI({ hasSave, getSaveInfo, onContinue, onReset, onNewGame,
   };
   let pendingGrade = 10;
 
-  // Tạm mở khóa Cẩm nang để test trước nội dung (mặc định: Object.keys(getEndings()).length > 0)
-  const hasUnlockedHandbook = () => true;
+  const hasUnlockedHandbook = () => Object.keys(getEndings()).length > 0;
 
   function refreshHandbookLock() {
     const btn = document.querySelector('[data-action="handbook"]');

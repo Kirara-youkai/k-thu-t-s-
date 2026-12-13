@@ -171,46 +171,183 @@ export function gradeEssayExam(essayTopic, userText) {
 }
 
 // ==========================================
-// 4. BÀI THI GIỮA KÌ (làm trên giấy ở lớp): 40 câu Toán + 40 câu Tiếng Anh = 80 câu
+// 4. BÀI THI CUỐI KỲ / GIỮA KÌ CHUẨN THPT (3 TRANG: TOÁN · NGỮ VĂN · TIẾNG ANH)
 // ==========================================
-export const MIDTERM_PER_SUBJECT = 40;
+export const MIDTERM_MATH_COUNT = 20;
+export const MIDTERM_ENGLISH_COUNT = 20;
 
-// Chọn đề: mỗi môn lấy câu bắt buộc (fixed) + 39 câu ngẫu nhiên từ ngân hàng của lớp.
-// Trả về danh sách { s: 'math' | 'english', id } (chỉ lưu id để lưu tiến trình nhẹ).
+export const MIDTERM_ENGLISH_READING = {
+  10: {
+    title: 'Read the following passage and mark the letter A, B, C, or D to indicate the correct answer to each of the questions.',
+    passage:
+      'Artificial intelligence (AI) tools are becoming popular study assistants for high school students. When used wisely, they can explain difficult math concepts, suggest vocabulary, and help learners organize outlines for essays. However, educators warn that relying completely on AI to do homework prevents students from developing independent thinking.\n\n' +
+      'Furthermore, AI chatbots sometimes produce fluent sentences that contain inaccurate facts or fake references. Therefore, students should always try solving problems on their own first, use AI only for step-by-step hints, and verify any information against textbooks or teacher notes before submitting their work.',
+    questions: [
+      { id: 'r10_1', q: 'What is the passage mainly about?', options: ['Why schools should ban all AI chatbots', 'How students can use AI responsibly as a study assistant', 'The history of computer programming in high schools', 'Why textbooks are no longer needed for teenagers'], answer: 1 },
+      { id: 'r10_2', q: 'According to the passage, what happens if students rely completely on AI to do homework?', options: ['They finish exams faster without making errors', 'They fail to develop independent thinking', 'Their teachers give them bonus points', 'They automatically remember all math formulas'], answer: 1 },
+      { id: 'r10_3', q: 'The word "they" in paragraph 1 refers to ___.', options: ['high school students', 'educators', 'AI tools', 'difficult math concepts'], answer: 2 },
+      { id: 'r10_4', q: 'Which of the following is recommended in paragraph 2?', options: ['Copy AI outputs immediately to save time', 'Trust AI responses whenever they sound fluent', 'Avoid checking notes from teachers', 'Verify AI information against textbooks before submitting'], answer: 3 },
+    ],
+  },
+  11: {
+    title: 'Read the following passage and mark the letter A, B, C, or D to indicate the correct answer to each of the questions.',
+    passage:
+      'In recent years, digital technology has played an important role in preserving cultural heritage sites around Vietnam. Using 3D scanning and virtual reality, researchers can record every detail of ancient temples, imperial palaces, and traditional artworks before natural weather damages them.\n\n' +
+      'Young people also contribute by sharing verified historical stories on school websites and social media. While digital tours make heritage more accessible to tourists worldwide, experts remind communities that protecting real monuments from pollution and careless behavior remains the top priority.',
+    questions: [
+      { id: 'r11_1', q: 'What is the main idea of the passage?', options: ['Digital technology helps preserve and promote cultural heritage', 'Virtual reality will soon replace all real historical sites', 'Young people are no longer interested in traditional art', 'Ancient temples cannot survive in modern cities'], answer: 0 },
+      { id: 'r11_2', q: 'How do researchers record details of ancient monuments according to paragraph 1?', options: ['By rebuilding temples with plastic materials', 'By using 3D scanning and virtual reality', 'By closing heritage sites to all visitors', 'By moving artworks out of Vietnam'], answer: 1 },
+      { id: 'r11_3', q: 'The word "them" in paragraph 1 refers to ___.', options: ['researchers', 'recent years', 'heritage sites and artworks', 'digital tours'], answer: 2 },
+      { id: 'r11_4', q: 'According to experts in paragraph 2, what remains the top priority?', options: ['Replacing real monuments with online photos', 'Posting unverified rumors on social media', 'Protecting real monuments from pollution and careless behavior', 'Limiting school websites to local news only'], answer: 2 },
+    ],
+  },
+  12: {
+    title: 'Read the following passage and mark the letter A, B, C, or D to indicate the correct answer to each of the questions.',
+    passage:
+      'As automation and artificial intelligence reshape the modern workplace, lifelong learning has become essential for every young citizen. A university degree or high school diploma is only the starting point rather than the end of education. Workers who regularly update their digital skills and critical thinking are far better prepared for career changes.\n\n' +
+      'At the same time, green jobs in renewable energy and environmental protection are growing rapidly. Combining strong subject knowledge with ethical responsibility allows graduates not only to succeed professionally, but also to protect personal data privacy and build a sustainable society.',
+    questions: [
+      { id: 'r12_1', q: 'Which title best summarizes the passage?', options: ['The End of High School Diplomas', 'Lifelong Learning and Ethical Skills in a Changing World', 'Why Automation Eliminates All Green Jobs', 'How to Avoid Learning New Technologies'], answer: 1 },
+      { id: 'r12_2', q: 'According to paragraph 1, who is better prepared for career changes?', options: ['People who stop studying after graduation', 'Workers who regularly update digital skills and critical thinking', 'Employees who refuse to use technology', 'Graduates who rely only on memorized facts'], answer: 1 },
+      { id: 'r12_3', q: 'The word "essential" in paragraph 1 is closest in meaning to ___.', options: ['unnecessary', 'temporary', 'vital', 'harmful'], answer: 2 },
+      { id: 'r12_4', q: 'What does paragraph 2 suggest about combining knowledge with ethical responsibility?', options: ['It helps graduates succeed and protect data privacy', 'It slows down the growth of renewable energy', 'It makes personal data easier to leak online', 'It is only useful for computer programmers'], answer: 0 },
+    ],
+  },
+};
+
+function shuffleList(arr) {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+const isPhoneticsQ = (q) => /pronunciation|primary stress/i.test(q.q);
+const isWritingStyleQ = (q) => /Arrange the|Find the mistake|Rewrite|Combine the sentences|closest in meaning/i.test(q.q);
+
+export function getEssayById(id) {
+  return ESSAY_BANK.find((e) => e.id === id) || ESSAY_BANK[0];
+}
+
+export function pickMidtermEssay(excludeId = null) {
+  const pool = excludeId && ESSAY_BANK.length > 1
+    ? ESSAY_BANK.filter((e) => e.id !== excludeId)
+    : ESSAY_BANK;
+  return pool[Math.floor(Math.random() * pool.length)] || ESSAY_BANK[0];
+}
+
+// Tạo danh sách câu hỏi giữa kì / cuối kỳ chuẩn THPT: 20 Toán (2 phần) + 20 Tiếng Anh (4 phần).
 export function generateMidtermItems(grade) {
+  const g = normalizeGrade(grade);
+  const bank = getQuizBank(g);
   const items = [];
-  ['math', 'english'].forEach((s) => {
-    const subject = getQuizBank(grade)[s];
-    const fixedQ = subject.questions.filter((q) => q.fixed === true);
-    const pool = subject.questions.filter((q) => q.fixed !== true);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
+
+  // --- TRANG 1: MÔN TOÁN (12 câu Nhận biết/Thông hiểu + 8 câu Vận dụng THPT) ---
+  const mathAll = bank.math.questions;
+  const mathFixed = mathAll.filter((q) => q.fixed === true);
+  const mathEasyMed = shuffleList(mathAll.filter((q) => !q.fixed && (q.level === 'easy' || q.level === 'medium' || (!q.level && Number(q.id.split('_')[1]) <= 26))));
+  const mathAdv = shuffleList(mathAll.filter((q) => !q.fixed && (q.level === 'advanced' || q.level === 'hard' || (!q.level && Number(q.id.split('_')[1]) > 26))));
+
+  const part1Math = [...mathFixed, ...mathEasyMed.slice(0, 12 - mathFixed.length)];
+  const usedMathIds = new Set(part1Math.map((q) => q.id));
+  const part2Math = mathAdv.filter((q) => !usedMathIds.has(q.id)).slice(0, 8);
+  part2Math.forEach((q) => usedMathIds.add(q.id));
+  if (part1Math.length + part2Math.length < MIDTERM_MATH_COUNT) {
+    const restMath = shuffleList(mathAll.filter((q) => !usedMathIds.has(q.id)));
+    for (const q of restMath) {
+      if (part1Math.length < 12) part1Math.push(q);
+      else if (part1Math.length + part2Math.length < MIDTERM_MATH_COUNT) part2Math.push(q);
+      else break;
     }
-    const picked = [...fixedQ, ...pool.slice(0, MIDTERM_PER_SUBJECT - fixedQ.length)];
-    for (let i = picked.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [picked[i], picked[j]] = [picked[j], picked[i]];
-    }
-    picked.forEach((q) => items.push({ s, id: q.id }));
-  });
+  }
+  part1Math.forEach((q) => items.push({ s: 'math', id: q.id, part: 'math_1' }));
+  part2Math.forEach((q) => items.push({ s: 'math', id: q.id, part: 'math_2' }));
+
+  // --- TRANG 3: MÔN TIẾNG ANH (2 Phát âm/Trọng âm + 10 Ngữ pháp/Từ vựng + 4 Sắp xếp/Viết lại câu + 4 Đọc hiểu) ---
+  const enAll = bank.english.questions;
+  const enFixed = enAll.filter((q) => q.fixed === true);
+  const enPhonetics = shuffleList(enAll.filter((q) => !q.fixed && isPhoneticsQ(q))).slice(0, 2);
+  const enWriting = shuffleList(enAll.filter((q) => !q.fixed && isWritingStyleQ(q))).slice(0, 4);
+  const usedEnIds = new Set([...enFixed, ...enPhonetics, ...enWriting].map((q) => q.id));
+  const enGrammarPool = shuffleList(enAll.filter((q) => !usedEnIds.has(q.id) && !isPhoneticsQ(q) && !isWritingStyleQ(q)));
+  const enGrammar = [...enFixed, ...enGrammarPool.slice(0, 10 - enFixed.length)];
+  enGrammar.forEach((q) => usedEnIds.add(q.id));
+
+  while (enPhonetics.length + enGrammar.length + enWriting.length < 16) {
+    const next = enAll.find((q) => !usedEnIds.has(q.id));
+    if (!next) break;
+    usedEnIds.add(next.id);
+    enGrammar.push(next);
+  }
+
+  enPhonetics.forEach((q) => items.push({ s: 'english', id: q.id, part: 'en_phonetics' }));
+  enGrammar.forEach((q) => items.push({ s: 'english', id: q.id, part: 'en_grammar' }));
+  enWriting.forEach((q) => items.push({ s: 'english', id: q.id, part: 'en_writing' }));
+
+  const reading = MIDTERM_ENGLISH_READING[g] || MIDTERM_ENGLISH_READING[10];
+  reading.questions.forEach((q) => items.push({ s: 'english', id: q.id, part: 'en_reading' }));
+
   return items;
 }
 
 // Dựng lại danh sách câu hỏi đầy đủ từ id đã lưu
 export function buildMidtermQuestions(grade, items) {
-  const bank = getQuizBank(grade);
-  return items
-    .map(({ s, id }) => {
+  const g = normalizeGrade(grade);
+  const bank = getQuizBank(g);
+  const reading = MIDTERM_ENGLISH_READING[g] || MIDTERM_ENGLISH_READING[10];
+  const readingMap = new Map(reading.questions.map((q) => [q.id, q]));
+
+  return (Array.isArray(items) ? items : [])
+    .map(({ s, id, part }) => {
+      if (s === 'english' && readingMap.has(id)) {
+        const rq = readingMap.get(id);
+        return {
+          ...rq,
+          subject: 'english',
+          part: part || 'en_reading',
+          passageTitle: reading.title,
+          passage: reading.passage,
+        };
+      }
       const q = (bank[s] ? bank[s].questions : []).find((x) => x.id === id);
-      return q ? { ...q, subject: s } : null;
+      if (!q) return null;
+      return { ...q, subject: s, part: part || (s === 'math' ? 'math_1' : 'en_grammar') };
     })
     .filter(Boolean);
 }
 
-// Chấm bài giữa kì: answers = { chỉ số câu: chỉ số đáp án }; mỗi câu đúng 0,125 điểm
-export function gradeMidterm(questions, answers, pointPerQuestion = 0.125) {
-  let correct = 0;
-  questions.forEach((q, i) => { if (answers && answers[i] === q.answer) correct++; });
-  return { correct, total: questions.length, score: Math.min(10, Math.round(correct * pointPerQuestion * 1000) / 1000) };
+// Chấm bài giữa kì / cuối kỳ 3 môn chuẩn THPT: Toán (thang 10), Ngữ văn tự luận (thang 10), Tiếng Anh (thang 10)
+export function gradeMidterm(questions, answers, essayTopic = null, essayText = '') {
+  const mathItems = [];
+  const englishItems = [];
+  (Array.isArray(questions) ? questions : []).forEach((q, i) => {
+    if (q.subject === 'english') englishItems.push({ q, i });
+    else mathItems.push({ q, i });
+  });
+
+  const mathCorrect = mathItems.filter(({ q, i }) => answers && answers[i] === q.answer).length;
+  const englishCorrect = englishItems.filter(({ q, i }) => answers && answers[i] === q.answer).length;
+  const mathScore = mathItems.length ? Math.round(((mathCorrect * 10) / mathItems.length) * 100) / 100 : 0;
+  const englishScore = englishItems.length ? Math.round(((englishCorrect * 10) / englishItems.length) * 100) / 100 : 0;
+
+  if (!essayTopic || typeof essayTopic !== 'object') {
+    const total = mathItems.length + englishItems.length;
+    const correct = mathCorrect + englishCorrect;
+    const score = total ? Math.round(((correct * 10) / total) * 100) / 100 : 0;
+    return { correct, total, score, math: { correct: mathCorrect, total: mathItems.length, score: mathScore }, english: { correct: englishCorrect, total: englishItems.length, score: englishScore }, essay: null };
+  }
+
+  const essayRes = gradeEssayExam(essayTopic, essayText);
+  const avg = Math.round(((mathScore + essayRes.score + englishScore) / 3) * 100) / 100;
+  return {
+    correct: mathCorrect + englishCorrect,
+    total: mathItems.length + englishItems.length,
+    score: Math.min(10, avg),
+    math: { correct: mathCorrect, total: mathItems.length, score: mathScore },
+    essay: essayRes,
+    english: { correct: englishCorrect, total: englishItems.length, score: englishScore },
+  };
 }
+
