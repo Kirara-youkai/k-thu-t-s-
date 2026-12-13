@@ -1,6 +1,6 @@
 // Lớp học 3D (dựng từ khối cơ bản), theo ảnh lớp thật: tường trắng, bảng xanh + TV phía trên, máy lạnh, quạt trần, đèn tuýp,
 // loa treo tường, cửa sổ có song sắt hoa thị + rèm kem, bàn giáo viên chân sắt đen có laptop, giá trắng + tủ xanh có bằng khen,
-// bàn ghế gỗ khung sắt. Mặc định là lớp 10A7 của nhân vật chính (đổi khối bằng setClassName).
+// bàn ghế gỗ khung sắt. Mặc định là lớp 10Ax của nhân vật chính (đổi khối bằng setClassName).
 // Dùng cho cảnh thi giữa kì (setMode 'exam') và để đi lại trong lớp (setMode 'free'). Đặt xa phòng ngủ để không lẫn vào nhau.
 import * as THREE from 'three';
 import { createHuman } from './human.js';
@@ -27,7 +27,7 @@ export function createClassroom(scene) {
   scene.add(g);
 
   const W = 8, D = 9, H = 3.2;
-  let className = '10A7';
+  let className = '10Ax';
   let mode = 'exam';
   const labels = []; // texture cần vẽ lại khi đổi tên lớp / chế độ
 
@@ -332,11 +332,11 @@ export function createClassroom(scene) {
     addRect(def.x - 0.25, def.x + 0.25, def.z - 0.25, def.z + 0.25, 1.8);
   }
   addFreeNpc({
-    id: 'teacher', name: 'Thầy T', role: 'GV Toán · Lớp 10A7', voice: 'teacher',
+    id: 'teacher', name: 'Thầy T', role: 'GV Toán · Lớp 10Ax', voice: 'teacher',
     x: -0.1, z: -3.25, rotY: 0.05,
     look: { skin: 0xe3b48a, hair: 0x20150f, hairStyle: 'side', shirt: 0xdfe9f5, pants: 0x2b2f3a, shoes: 0x1a1a1a, tie: 0x3f51b5, collar: true, glasses: true, height: 1.74, longSleeve: true },
     lines: [
-      'Chào mừng các em đến với Lớp 10A7 trên tầng 2! Thầy đã giao bài kiểm tra đầu năm, nhớ tự suy nghĩ trước rồi mới dùng AI tham khảo nhé.',
+      'Chào mừng các em đến với Lớp 10Ax trên tầng 2! Thầy đã giao bài kiểm tra đầu năm, nhớ tự suy nghĩ trước rồi mới dùng AI tham khảo nhé.',
       'Hãy làm chủ kiến thức từ những buổi học đầu tiên để cuối kỳ không bị bỡ ngỡ.',
     ],
   });
@@ -350,7 +350,7 @@ export function createClassroom(scene) {
     ],
   });
   addFreeNpc({
-    id: 'hung', name: 'Hùng', role: 'Lớp trưởng 10A7', voice: 'hung',
+    id: 'hung', name: 'Hùng', role: 'Lớp trưởng 10Ax', voice: 'hung',
     x: -1.35, z: -2.75, rotY: 0.35,
     look: { skin: 0xebb88a, hair: 0x181310, hairStyle: 'short', shirt: 0xf7f9fc, pants: 0x1f2a44, glasses: true, collar: true, height: 1.71 },
     lines: [
@@ -359,7 +359,7 @@ export function createClassroom(scene) {
     ],
   });
   addFreeNpc({
-    id: 'ban_n', name: 'Bạn N', role: 'Bạn cùng lớp 10A7', voice: 'yen',
+    id: 'ban_n', name: 'Bạn N', role: 'Bạn cùng lớp 10Ax', voice: 'yen',
     x: -3.25, z: 1.65, rotY: 1.35, action: 'read',
     look: { female: true, skirt: true, skin: 0xf3cca7, hair: 0x231610, hairStyle: 'ponytail', shirt: 0xf7f9fc, pants: 0x25346a, tie: 0xc62828, collar: true, height: 1.60 },
     lines: [
@@ -368,7 +368,7 @@ export function createClassroom(scene) {
     ],
   });
   addFreeNpc({
-    id: 'tuan', name: 'Tuấn', role: 'Bạn thân · Lớp 10A7', voice: 'tuan',
+    id: 'tuan', name: 'Tuấn', role: 'Bạn thân · Lớp 10Ax', voice: 'tuan',
     x: 3.35, z: 1.2, rotY: -1.25,
     look: { skin: 0xe9b78a, hair: 0x1e1612, hairStyle: 'spiky', shirt: 0xf6f8fb, pants: 0x1f2a44, collar: true, bag: 0x2c2c34, height: 1.70 },
     lines: [
@@ -453,7 +453,7 @@ export function createClassroom(scene) {
     localRects,
     localBounds: { minX: -W / 2, maxX: W / 2, minZ: -D / 2, maxZ: D / 2 },
     get className() { return className; },
-    // Đổi tên lớp (ví dụ '10A7', '11A7', '12A7'): bảng, TV, biển cửa, bảng thi đua vẽ lại
+    // Đổi tên lớp (ví dụ '10Ax', '11Ax', '12Ax'): bảng, TV, biển cửa, bảng thi đua vẽ lại
     setClassName(name) { if (name === className) return; className = name; redrawAll(); },
     // 'exam': thi giữa kì (có giám thị, bảng ghi đề thi). 'free': đi lại tự do (không giám thị, bảng ghi tên lớp)
     setMode(m) { supervisor.visible = m === 'exam'; freeGroup.visible = m === 'free'; if (m !== mode) { mode = m; redrawAll(); } },

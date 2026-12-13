@@ -1,5 +1,5 @@
 // Bộ máy cốt truyện LIFE CHAPTERS:
-// Prologue (Nhà -> Sân trường -> Lớp 10A7) + Chương 1..4, tương tác nhân vật riêng,
+// Prologue (Nhà -> Sân trường -> Lớp 10Ax) + Chương 1..4, tương tác nhân vật riêng,
 // hệ thống ngày/đêm, sự kiện đi học trễ, website & cuộc thi AI là triệu phú, 12 Ending.
 import * as D from './dialogue.js';
 import { loadSave, writeSave, clearSave, unlockEnding } from './save.js';
@@ -48,7 +48,7 @@ export function createStory(stage) {
 
     if (S.step === 'p1_home') {
       return {
-        title: `Mở đầu · Lớp ${grade}A7 · ${tLabel}`,
+        title: `Mở đầu · Lớp ${grade}Ax · ${tLabel}`,
         items: [
           { text: 'Nói chuyện với Mẹ (nhà bếp) & Bố (phòng khách)', done: !!(S.flags.ev_proMom && S.flags.ev_proDad) },
           { text: 'Ra cổng sân nhà đến Trường học', done: false },
@@ -60,19 +60,19 @@ export function createStory(stage) {
         title: `Mở đầu · Trường học · ${tLabel}`,
         items: [
           { text: 'Gặp Tuấn ở sân trường', done: !!S.flags.ev_proTuan },
-          { text: `Lên tầng 2 tòa B vào Lớp ${grade}A7 (phòng thứ 2 từ phải qua)`, done: false },
+          { text: `Lên tầng 2 tòa B vào Lớp ${grade}Ax (phòng thứ 2 từ phải qua)`, done: false },
         ],
       };
     }
     if (S.step === 'p1_class') {
       return {
-        title: `Mở đầu · Lớp ${grade}A7 · ${tLabel}`,
+        title: `Mở đầu · Lớp ${grade}Ax · ${tLabel}`,
         items: [{ text: D.QUEST.proClass, done: false }],
       };
     }
     if (S.step === 'd2_class') {
       return {
-        title: `Ngày 2 · Lớp ${grade}A7 · ${tLabel}`,
+        title: `Ngày 2 · Lớp ${grade}Ax · ${tLabel}`,
         items: [
           { text: D.QUEST.d2ClassTeacher, done: !!S.flags.ev_c1_teacherDone },
           { text: D.QUEST.d2ClassTuan, done: !!S.flags.ev_bffHelp },
@@ -81,8 +81,11 @@ export function createStory(stage) {
     }
     if (S.step === 'd3_contest') {
       return {
-        title: `Ngày 3 · Lớp ${grade}A7 · ${tLabel}`,
-        items: [{ text: D.QUEST.contest, done: false }],
+        title: `Ngày 3 · Lớp ${grade}Ax · ${tLabel}`,
+        items: [
+          { text: 'Tuyến phụ (không bắt buộc): Mở Trình duyệt Web đăng ký & thi "AI là triệu phú"', done: !!S.flags.milDone },
+          { text: 'Hoặc ra cổng sân nhà tới Trường học (gặp Tuấn, Cô H & Bạn N)', done: false },
+        ],
       };
     }
     if (S.step === 'd3_campus') {
@@ -113,7 +116,7 @@ export function createStory(stage) {
     if (S.day === 3 && !S.flags.ev_momTalk && task <= 3) {
       items.push({ text: 'Nói chuyện với Mẹ về lịch học và kỳ thi', done: false });
     }
-    return { title: `Ngày ${S.day} · Lớp ${grade}A7 · ${tLabel}`, items };
+    return { title: `Ngày ${S.day} · Lớp ${grade}Ax · ${tLabel}`, items };
   }
 
   const refreshQuest = () => stage.setQuest(active ? questModel() : null);
@@ -362,7 +365,7 @@ export function createStory(stage) {
     setStep(`d${n}_check`);
   }
 
-  // ---------- Tương tác trực tiếp với NPC tại Nhà / Trường / Lớp 10A7 ----------
+  // ---------- Tương tác trực tiếp với NPC tại Nhà / Trường / Lớp 10Ax ----------
   async function interactNpc(npc, place) {
     if (!npc) return;
     npc.talking = true;
@@ -397,7 +400,7 @@ export function createStory(stage) {
         }
       }
 
-      // 2. Prologue tại Trường & Lớp 10A7 (Ngày 1)
+      // 2. Prologue tại Trường & Lớp 10Ax (Ngày 1)
       if (S.step === 'p1_school' && npc.id === 'tuan' && !S.flags.ev_proTuan) {
         npc.human.setAction('wave');
         await runEvent('proTuan');
@@ -422,7 +425,7 @@ export function createStory(stage) {
         }
       }
 
-      // 3. Chương 1 · Ngày 2 trên Lớp 10A7 (gặp Thầy T & Tuấn trực tiếp)
+      // 3. Chương 1 · Ngày 2 trên Lớp 10Ax (gặp Thầy T & Tuấn trực tiếp)
       if (S.step === 'd2_class' && place === 'class') {
         let progressed = false;
         if (npc.id === 'teacher' && !S.flags.ev_c1_teacherDone) {
@@ -457,7 +460,7 @@ export function createStory(stage) {
         return;
       }
 
-      // 5. Ngày 3 buổi chiều tại Sân trường & Lớp 10A7
+      // 5. Ngày 3 buổi chiều tại Sân trường & Lớp 10Ax
       if (S.step === 'd3_campus') {
         let progressed = false;
         if (place === 'school' && npc.id === 'tuan' && !S.flags.ev_friend) {
@@ -510,12 +513,15 @@ export function createStory(stage) {
       setStep('p1_school');
     } else if (place === 'class' && (S.step === 'p1_home' || S.step === 'p1_school')) {
       setStep('p1_class');
+    } else if (place === 'school' && S.step === 'd3_contest') {
+      setTimeOfDay('evening');
+      setStep('d3_campus');
     } else {
       syncActors();
     }
   }
 
-  // ---------- Website cổng trường & Cuộc thi AI là triệu phú ----------
+  // ---------- Website cổng trường & Cuộc thi AI là triệu phú (tuyến phụ) ----------
   async function startWebsiteContest() {
     if (!S || !active || busy || S.flags.milDone) return;
     busy = true;
@@ -529,7 +535,6 @@ export function createStory(stage) {
       if (!S || !active) return;
 
       const correct = (milRes && milRes.correct) || 0;
-      const total = (milRes && milRes.total) || 15;
       const usedAI = !!(milRes && milRes.usedAI);
       const bonusCash = Math.min(200000, correct * 15000);
       if (bonusCash > 0) addMoney(bonusCash);
@@ -545,8 +550,11 @@ export function createStory(stage) {
       S.stats.TR = clamp(S.stats.TR + (correct >= 5 ? 4 : 1));
       save();
 
-      await stage.say(D.CUTSCENES.day3AfterMil({ correct, total, usedAI }));
-      if (!S || !active) return;
+      if (milRes && milRes.completed) {
+        finishWithEnding(milRes.won ? 'mil_win' : 'mil_lose');
+        return;
+      }
+
       await stage.blackIn(700);
       if (!S || !active) return;
       setTimeOfDay('evening');
@@ -588,7 +596,7 @@ export function createStory(stage) {
         zaloPost('class', {
           from: 'them',
           who: 'Cô H (GV Ngữ văn)',
-          text: `Đã xác nhận đăng ký "AI là triệu phú" cho em ${S.name} (${S.grade}A7). Hẹn gặp em tại vòng thi Ngày 3!`,
+          text: `Đã xác nhận đăng ký "AI là triệu phú" cho em ${S.name} (${S.grade}Ax). Hẹn gặp em tại vòng thi Ngày 3!`,
         });
       } else {
         S.stats.RISK = clamp(S.stats.RISK + 28);
@@ -748,7 +756,7 @@ export function createStory(stage) {
       if (!S || !active) return;
 
       if (n === 1) {
-        // Ngày 2: Sự kiện bắt buộc 1 (Đi học trễ) -> Đạp xe -> Thầy T đứng đón ở cổng -> Lên Lớp 10A7 gặp Thầy T & Tuấn
+        // Ngày 2: Sự kiện bắt buộc 1 (Đi học trễ) -> Đạp xe -> Thầy T đứng đón ở cổng -> Lên Lớp 10Ax gặp Thầy T & Tuấn
         setTimeOfDay('morning');
         await stage.caption(D.CAPTIONS.newDay);
         if (!S || !active) return;
@@ -760,6 +768,10 @@ export function createStory(stage) {
         if (!S || !active) return;
         await runEvents(['lateMorning']);
         if (!S || !active) return;
+        if (S.flags.delayedMorning) {
+          await stage.say(D.CUTSCENES.day2Panic655);
+          if (!S || !active) return;
+        }
 
         const bikeRes = await stage.runBike();
         if (!S || !active) return;
@@ -804,7 +816,7 @@ export function createStory(stage) {
         return;
       }
 
-      // Ngày 4: Thi cuối học kỳ tại lớp 10A7
+      // Ngày 4: Thi cuối học kỳ tại lớp 10Ax
       setTimeOfDay('morning');
       await stage.caption(D.CAPTIONS.midterm);
       if (!S || !active) return;

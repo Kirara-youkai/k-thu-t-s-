@@ -41,7 +41,7 @@ const APP_LIST = [
 const DOC_FILES = [
   {
     name: 'Thong_bao_nam_hoc_moi.txt',
-    title: 'Thông báo Đầu Năm Học Mới · Lớp 10A7',
+    title: 'Thông báo Đầu Năm Học Mới · Lớp 10Ax',
     body: 'Chào mừng các bạn bước vào năm học mới tại Trường THPT Lê Quý Đôn.\n\n• Vị trí lớp học: Tòa B, Tầng 2, phòng thứ hai từ phải qua.\n• Lưu ý thời gian: Buổi sáng đi học đúng giờ; ban đêm cổng trường đóng cửa không tiếp nhận học sinh vào trường.\n• Sự kiện nổi bật: Cuộc thi "AI là triệu phú – Thử thách kiến thức và tư duy" mở đăng ký qua Trình duyệt Web trên máy tính.',
   },
   {
@@ -121,6 +121,8 @@ export function createDesktop(root) {
     el.className = 'os-browser web-portal';
     let currentTab = 'contest'; // 'portal' | 'contest' | 'guide'
     let checkedHere = false;
+    let privacyChoice = 'safe';
+    let lastSig = '';
 
     const URLS = {
       portal: 'https://thpt-lqd.edu.vn/nam-hoc-moi',
@@ -128,10 +130,23 @@ export function createDesktop(root) {
       guide: 'https://thpt-lqd.edu.vn/cam-nang-ai',
     };
 
-    function render() {
+    function render(force = false) {
       const st = websiteHooks.getState ? websiteHooks.getState() : {};
       checkedHere = checkedHere || !!st.checkedSource;
-      const clsName = (st.grade || '10') + 'A7';
+      const clsName = (st.grade || '10') + 'Ax';
+      const sig = [
+        currentTab,
+        st.playerName || 'M',
+        st.grade || '10',
+        st.registered ? 1 : 0,
+        st.canStart ? 1 : 0,
+        st.done ? 1 : 0,
+        st.timeOfDay || 'morning',
+        checkedHere ? 1 : 0,
+        privacyChoice,
+      ].join('|');
+      if (!force && sig === lastSig) return;
+      lastSig = sig;
 
       el.innerHTML = `
         <div class="browser-bar">
@@ -145,7 +160,7 @@ export function createDesktop(root) {
         <div class="web-body"></div>`;
 
       el.querySelectorAll('[data-tab]').forEach(btn => {
-        btn.addEventListener('click', () => { currentTab = btn.dataset.tab; render(); });
+        btn.addEventListener('click', () => { currentTab = btn.dataset.tab; render(true); });
       });
 
       const body = el.querySelector('.web-body');
@@ -171,7 +186,7 @@ export function createDesktop(root) {
               <p>Hãy để AI gợi ý cách tư duy, đừng giao phó hoàn toàn bài vở hay chia sẻ thông tin cá nhân nhạy cảm lên mạng.</p>
             </article>
           </div>`;
-        body.querySelector('[data-go-contest]').addEventListener('click', () => { currentTab = 'contest'; render(); });
+        body.querySelector('[data-go-contest]').addEventListener('click', () => { currentTab = 'contest'; render(true); });
         return;
       }
 
@@ -232,11 +247,11 @@ export function createDesktop(root) {
           <div class="web-privacy-opts">
             <p>Mức độ thông tin gửi kèm hồ sơ:</p>
             <label class="web-radio">
-              <input type="radio" name="privacy" value="safe" checked>
+              <input type="radio" name="privacy" value="safe" ${privacyChoice !== 'overshare' ? 'checked' : ''}>
               <span><b>Chỉ gửi Họ tên & Lớp học sinh</b> <small>(Khuyên dùng — đủ điều kiện dự thi, bảo vệ dữ liệu riêng tư)</small></span>
             </label>
             <label class="web-radio">
-              <input type="radio" name="privacy" value="overshare">
+              <input type="radio" name="privacy" value="overshare" ${privacyChoice === 'overshare' ? 'checked' : ''}>
               <span><b>Nhập thêm SĐT gia đình, địa chỉ nhà & mật khẩu dùng chung</b> <small>(Không cần thiết — dễ phát sinh rủi ro lộ thông tin)</small></span>
             </label>
           </div>
@@ -244,23 +259,26 @@ export function createDesktop(root) {
             <button type="submit" class="web-submit" ${st.registered ? 'disabled' : ''}>${st.registered ? '✅ Đã đăng ký tham gia' : 'Đăng ký dự thi'}</button>
             <button type="button" class="web-launch" ${canJoinNow ? '' : 'disabled'}>${st.done ? '🏆 Đã dự thi xong' : '🚀 Vào thi AI là triệu phú'}</button>
           </div>
-          ${lockedReason ? `<p class="web-status-note">${lockedReason}</p>` : '<p class="web-status-note ok">🎉 Hệ thống thi đang mở! Bấm "Vào thi AI là triệu phú" để lên sân khấu cùng Mèo MC.</p>'}
+          ${lockedReason ? `<p class="web-status-note">${lockedReason}</p>` : '<p class="web-status-note ok">🎉 Hệ thống thi đang mở! Tuyến phụ (không bắt buộc): bấm "Vào thi AI là triệu phú" để lên sân khấu cùng Mèo MC.</p>'}
         </form>`;
 
       body.querySelector('[data-trust]').addEventListener('click', () => {
         checkedHere = true;
         if (websiteHooks.onTrustCheck) websiteHooks.onTrustCheck();
-        render();
+        render(true);
       });
 
       const form = body.querySelector('.web-form');
+      form.querySelectorAll('[name="privacy"]').forEach((r) => {
+        r.addEventListener('change', () => { privacyChoice = r.value; });
+      });
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         if (st.registered) return;
         const fd = new FormData(form);
         const safeInfo = fd.get('privacy') !== 'overshare';
         if (websiteHooks.onRegister) websiteHooks.onRegister({ safeInfo, checkedSource: checkedHere });
-        render();
+        render(true);
       });
 
       const launchBtn = body.querySelector('.web-launch');
@@ -270,8 +288,8 @@ export function createDesktop(root) {
       });
     }
 
-    render();
-    el._refresh = render;
+    render(true);
+    el._refresh = () => render(false);
     return el;
   }
 
@@ -375,11 +393,12 @@ export function createDesktop(root) {
 
   function focusWindow(id) {
     const item = openWindows.get(id); if (!item) return;
+    const wasFocused = active === id;
     active = id; item.node.style.zIndex = ++z;
     windows.querySelectorAll('.os-window').forEach(w => w.classList.toggle('focused', w.dataset.app === id));
     taskApps.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.task === id));
     const ctl = controllers.get(id);
-    if (ctl && ctl.open) ctl.open();
+    if (!wasFocused && ctl && ctl.open) ctl.open();
   }
   function closeApp(id) {
     const item = openWindows.get(id); if (!item) return;
@@ -427,7 +446,8 @@ export function createDesktop(root) {
   root.querySelectorAll('[data-open-app]').forEach(b => {
     b.addEventListener('click', () => {
       const id = b.dataset.openApp;
-      if (b.classList.contains('os-icon')) {
+      const singleTap = document.body.classList.contains('pe-mode') || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      if (b.classList.contains('os-icon') && !singleTap) {
         const now = Date.now();
         if (b.dataset.lastClick && now - Number(b.dataset.lastClick) < 450) openApp(id);
         else b.dataset.lastClick = String(now);

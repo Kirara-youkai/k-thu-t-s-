@@ -73,9 +73,10 @@ export function createHouse(scene, { roomColliders }) {
       box(b - a, H - ly, T, mat, (a + b) / 2, (ly + H) / 2, zc);
       if (sill > 0) {
         box(b - a, sill, T, mat, (a + b) / 2, sill / 2, zc);
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(b - a, ly - sill, 0.02), glass);
-        pane.position.set((a + b) / 2, (sill + ly) / 2, zc); g.add(pane);
-        box(b - a + 0.1, 0.04, T + 0.08, doorFrameMat, (a + b) / 2, sill - 0.02, zc);
+        box(b - a + 0.1, 0.044, T + 0.08, doorFrameMat, (a + b) / 2, sill - 0.008, zc);
+        const glassBot = sill + 0.014;
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(b - a, ly - glassBot, 0.02), glass);
+        pane.position.set((a + b) / 2, (glassBot + ly) / 2, zc); g.add(pane);
         solid((a + b) / 2, zc, b - a, T, 3);
       }
     });
@@ -90,9 +91,10 @@ export function createHouse(scene, { roomColliders }) {
       box(T, H - ly, b - a, mat, xc, (ly + H) / 2, (a + b) / 2);
       if (sill > 0) {
         box(T, sill, b - a, mat, xc, sill / 2, (a + b) / 2);
-        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.02, ly - sill, b - a), glass);
-        pane.position.set(xc, (sill + ly) / 2, (a + b) / 2); g.add(pane);
-        box(T + 0.08, 0.04, b - a + 0.1, doorFrameMat, xc, sill - 0.02, (a + b) / 2);
+        box(T + 0.08, 0.044, b - a + 0.1, doorFrameMat, xc, sill - 0.008, (a + b) / 2);
+        const glassBot = sill + 0.014;
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.02, ly - glassBot, b - a), glass);
+        pane.position.set(xc, (glassBot + ly) / 2, (a + b) / 2); g.add(pane);
         solid(xc, (a + b) / 2, T, b - a, 3);
       }
     });
@@ -108,17 +110,19 @@ export function createHouse(scene, { roomColliders }) {
   wallX(-2.05, 2.5, 8.2, [[3.35, 4.1, 2.05, 1.5], [6.0, 7.1, 2.05, 1.15]], true, exteriorWall);
   wallZ(8.15, -2.1, 6.6, [[-0.4, 0.8, 2.0, 1.0], [3.5, 5.2, 2.0, 0.85]], true, exteriorWall);
   wallZ(-2.55, 2.1, 6.6, [], true, exteriorWall);
-  wallX(6.55, -2.6, 8.2, [[0.0, 1.1], [1.9, 3.6, 2.05, 0.85], [5.2, 7.2, 2.05, 0.85]], true, exteriorWall);
+  wallX(6.55, -2.6, 8.2, [[0.0, 1.1], [2.45, 3.95, 2.05, 0.85], [5.2, 7.2, 2.05, 0.85]], true, exteriorWall);
 
   // Vách ngăn hợp lý bên trong tầng 1
   wallZ(5.1, -2.1, 2.1);                                                              // nhà vệ sinh / bếp
   wallX(2.05, 2.5, 8.2, [[2.9, 3.9], [5.5, 7.1, 2.2]]);                               // cửa nhà vệ sinh & ô cửa rộng bếp <-> phòng ăn
   wallZ(4.2, 2.1, 3.05);                                                              // đoạn tường đặt tủ thờ + ngăn khu vực
 
-  // Lam gỗ trang trí ngăn nhẹ phòng khách & phòng ăn (thay vì tường kín bí bách)
+  // Lam gỗ trang trí ngăn nhẹ phòng khách & phòng ăn (kèm thanh đỡ trên dưới tránh lơ lửng)
   for (let z = 3.15; z <= 5.4; z += 0.22) {
     box(0.06, H, 0.1, std(0x8a5b36), 4.2, H / 2, z, true);
   }
+  box(0.08, 0.05, 2.38, std(0x8a5b36), 4.2, H - 0.025, 4.275, true);
+  box(0.08, 0.04, 2.38, std(0x8a5b36), 4.2, 0.02, 4.275, true);
   solid(4.2, 4.25, 0.08, 2.3, H);
 
   // ---------- Sàn & Trần tầng 1 ----------
@@ -152,11 +156,11 @@ export function createHouse(scene, { roomColliders }) {
   floorAt(2.55, 4.15, 3.82, 0.0, bathTile);        // nhà vệ sinh
 
   const ceilMat = std(0xf6f6f2);
-  // Chừa giếng cầu thang ở x -2.6..-1.2, z 2.7..6.55
-  box(5.6, 0.1, 4.5, ceilMat, 1.6, H + 0.05, 4.3);
+  // Chừa giếng cầu thang ở x -2.6..-1.2, z 2.7..6.55 (tránh chồng chéo với phần ăn & nhà vệ sinh)
+  box(5.4, 0.1, 4.5, ceilMat, 1.5, H + 0.05, 4.3);
   box(1.4, 0.1, 0.7, ceilMat, -1.9, H + 0.05, 2.35);
   box(4.0, 0.1, 4.5, ceilMat, 6.2, H + 0.05, 4.3);
-  box(2.6, 0.1, 4.2, ceilMat, 3.85, H + 0.05, 0);
+  box(2.55, 0.1, 4.2, ceilMat, 3.825, H + 0.05, 0);
   box(3.1, 0.1, 4.2, ceilMat, 6.65, H + 0.05, 0);
 
   // ---------- Đèn tầng 1 ----------
@@ -264,9 +268,9 @@ export function createHouse(scene, { roomColliders }) {
     }),
   }), -0.1, 0.96, 2.295);
 
-  // Tủ giày + thảm chùi chân cạnh cửa chính
-  fb(2.15, 6.32, 1.0, 0.34, 0.85, wood, 0, true);
-  [1.85, 2.15, 2.45].forEach((x, i) => fb(x, 6.32, 0.16, 0.24, 0.06, std([0xe85d75, 0x3a6ea5, 0x333333][i]), 0.85));
+  // Tủ giày + thảm chùi chân cạnh cửa chính (tránh đè vào cửa sổ mặt tiền)
+  fb(1.72, 6.32, 0.9, 0.34, 0.85, wood, 0, true);
+  [1.48, 1.72, 1.96].forEach((x, i) => fb(x, 6.32, 0.16, 0.24, 0.06, std([0xe85d75, 0x3a6ea5, 0x333333][i]), 0.85));
   plane(1.1, 0.65, std(0x5a3d2b), 0.55, 0.004, 5.95, 0, -Math.PI / 2);
 
   // Bàn thờ treo trang trọng trên vách ngăn
@@ -282,7 +286,7 @@ export function createHouse(scene, { roomColliders }) {
     leaf.position.set(x, y0 + 0.55, z); leaf.scale.y = 1.32; leaf.castShadow = true; g.add(leaf);
     if (y0 === 0) solid(x, z, 0.32, 0.32, 1.0);
   };
-  plant(-1.0, 3.2); plant(3.85, 6.1);
+  plant(-1.0, 3.2); plant(4.15, 6.08);
 
   const clockTex = canvasTex(128, 128, (c, w) => {
     c.fillStyle = '#fff'; c.beginPath(); c.arc(w / 2, w / 2, 58, 0, Math.PI * 2); c.fill();
@@ -526,9 +530,17 @@ export function createHouse(scene, { roomColliders }) {
     plane(w, d, upFloorMat, cx, F + 0.002, cz, 0, -Math.PI / 2);
     colliders.push({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, top: F, minY: F - 0.3 });
   }
+  // Dải tường bịt kín khe giữa trần tầng 1 (y=2.8) và sàn tầng 2 (y=3.1) + viền giếng cầu thang
+  box(10.8, 0.304, T, exteriorWall, 2.8, 2.95, -2.05);
+  box(10.8, 0.304, T, exteriorWall, 2.8, 2.95, 6.55);
+  box(T, 0.304, 8.7, exteriorWall, -2.55, 2.95, 2.25);
+  box(T, 0.304, 8.7, exteriorWall, 8.15, 2.95, 2.25);
+  box(0.08, 0.304, 3.9, wallMat, -1.2, 2.95, 4.6);
+  box(1.38, 0.304, 0.08, wallMat, -1.88, 2.95, 2.7);
+
   slab(-2.6, 2.55, -2.1, 2.1);
   slab(2.55, 8.2, -2.1, 2.1);
-  slab(-2.6, 8.2, 2.0, 2.7);
+  slab(-2.6, 8.2, 2.1, 2.7);
   slab(-1.2, 8.2, 2.7, 6.6);
 
   // Ban công tầng 2 (phía trên hiên, x -0.5..4.8, z 6.55..8.15)
@@ -571,9 +583,14 @@ export function createHouse(scene, { roomColliders }) {
   gableGeo.rotateY(Math.PI / 2);
   const gWest = new THREE.Mesh(gableGeo, exteriorWall); gWest.position.set(-2.6, roofY, 2.25); g.add(gWest);
   const gEast = new THREE.Mesh(gableGeo, exteriorWall); gEast.position.set(8.1, roofY, 2.25); g.add(gEast);
-  // Mái che ban công / hiên trước
-  const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.12, 2.0), roofTileM);
-  porchRoof.position.set(2.8, F - 0.05, 7.5); porchRoof.rotation.x = 0.15; porchRoof.castShadow = true; g.add(porchRoof);
+  // Mái che hiên hai cánh trái & phải (chừa phần giữa x -0.5..4.8 làm ban công tầng 2 thoáng sạch)
+  [[-1.65, 2.3], [6.6, 3.6]].forEach(([px, pw]) => {
+    const eave = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.12, 1.7), roofTileM);
+    eave.position.set(px, 2.90, 7.45);
+    eave.rotation.x = 0.14;
+    eave.castShadow = true;
+    g.add(eave);
+  });
 
   // ---------- Đèn tầng 2 ----------
   [[0, 0, 0xfff1d6, 9], [3.85, 0, 0xf4fbff, 6], [6.65, 0, 0xfff1d6, 5], [2.6, 4.3, 0xfff1d6, 11]].forEach(([x, z, col, inten]) => {

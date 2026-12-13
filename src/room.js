@@ -314,7 +314,7 @@ export function createRoom(scene) {
     c.fillStyle = g; c.fillRect(0, 0, w, h);
     c.fillStyle = '#ffffff'; c.fillRect(28, 22, w - 56, h - 56);
     c.fillStyle = '#0068ff'; c.fillRect(28, 22, w - 56, 22);
-    c.fillStyle = '#fff'; c.font = 'bold 13px sans-serif'; c.fillText('Zalo · Lớp 10A7', 38, 38);
+    c.fillStyle = '#fff'; c.font = 'bold 13px sans-serif'; c.fillText('Zalo · Lớp 10Ax', 38, 38);
     c.fillStyle = '#4a5a69'; c.fillRect(42, 62, 180, 10); c.fillRect(42, 82, 140, 8); c.fillRect(42, 102, 200, 8);
     c.fillStyle = '#0f172a'; c.fillRect(0, h - 24, w, 24);
   });
@@ -340,7 +340,7 @@ export function createRoom(scene) {
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = 'bold 40px sans-serif'; c.fillText('06:30', w / 2, 70);
     c.font = '13px sans-serif'; c.fillText('Thứ hai', w / 2, 92);
     c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(10, 130, w - 20, 44);
-    c.fillStyle = '#1d2b34'; c.textAlign = 'left'; c.font = '12px sans-serif'; c.fillText('Zalo: Lớp 10A7', 16, 156);
+    c.fillStyle = '#1d2b34'; c.textAlign = 'left'; c.font = '12px sans-serif'; c.fillText('Zalo: Lớp 10Ax', 16, 156);
   });
   const phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.064, 0.138), new THREE.MeshBasicMaterial({ map: phoneTex }));
   phoneScreen.rotation.x = -Math.PI / 2; phoneScreen.position.y = 0.0045; phone.add(phoneScreen);
@@ -502,7 +502,7 @@ export function createRoom(scene) {
   const ttTex = canvasTexture(420, 300, (c, w, h) => {
     c.fillStyle = '#fffdf2'; c.fillRect(0, 0, w, h);
     c.fillStyle = '#1565c0'; c.fillRect(0, 0, w, 44);
-    c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '800 22px sans-serif'; c.fillText('THỜI KHÓA BIỂU 10A7', w / 2, 30);
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '800 22px sans-serif'; c.fillText('THỜI KHÓA BIỂU 10Ax', w / 2, 30);
     const subj = [['Toán', 'Văn', 'Anh', 'Tin', 'Hóa'], ['Văn', 'Toán', 'Sử', 'Địa', 'Anh'], ['Anh', 'GDCD', 'Toán', 'Thể dục', 'Văn'], ['Lý', 'Hóa', 'Văn', 'Toán', 'SHL']];
     c.font = '700 14px sans-serif'; c.fillStyle = '#c62828';
     ['T2', 'T3', 'T4', 'T5', 'T6'].forEach((d, i) => c.fillText(d, 60 + i * 72, 68));

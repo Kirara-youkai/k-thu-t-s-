@@ -24,12 +24,18 @@ export function clearSave() {
 
 // ---------- Hồ sơ (giữ nguyên khi reset) ----------
 function profile() {
-  return { tutorialSeen: false, endings: {}, ...(read(PROFILE_KEY) || {}) };
+  return { tutorialSeen: false, controlMode: 'auto', endings: {}, ...(read(PROFILE_KEY) || {}) };
 }
 export const isTutorialSeen = () => !!profile().tutorialSeen;
 export function markTutorialSeen() {
   const p = profile();
   p.tutorialSeen = true;
+  write(PROFILE_KEY, p);
+}
+export const getControlMode = () => profile().controlMode || 'auto';
+export function setControlMode(mode) {
+  const p = profile();
+  p.controlMode = mode === 'pc' || mode === 'pe' ? mode : 'auto';
   write(PROFILE_KEY, p);
 }
 export const getEndings = () => profile().endings || {};

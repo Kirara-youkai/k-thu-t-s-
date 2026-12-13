@@ -408,11 +408,11 @@ export function createSchool(scene) {
       }
       wall(43.1, 50.6, z0, z0 + 0.1, y); wall(43.1, 50.6, z1 - 0.1, z1, y);
       const meet = f === 0 && i === 0;
-      const is10A7 = f === 1 && i === 1; // Tầng 2, phòng thứ 2 từ phải qua (nhìn từ sân vào tòa B)
+      const is10Ax = f === 1 && i === 1; // Tầng 2, phòng thứ 2 từ phải qua (nhìn từ sân vào tòa B)
       if (meet) meeting(z0, z1, y);
-      else classroom(z0, z1, y, Math.min(8, Math.floor((z1 - z0 - 4.5) / 1.45) + 1), is10A7);
-      if (is10A7) {
-        label(1.4, 0.4, [['LỚP 10A7', 0.22, '#ffffff']], '#1565c0', 42.8, y + 2.8, z1 - 1.15, -Math.PI / 2);
+      else classroom(z0, z1, y, Math.min(8, Math.floor((z1 - z0 - 4.5) / 1.45) + 1), is10Ax);
+      if (is10Ax) {
+        label(1.4, 0.4, [['LỚP 10Ax', 0.22, '#ffffff']], '#1565c0', 42.8, y + 2.8, z1 - 1.15, -Math.PI / 2);
       } else {
         plane(1.4, 0.4, blankPlateMat, 42.8, y + 2.8, z1 - 1.15, -Math.PI / 2);
       }
@@ -698,21 +698,21 @@ export function createSchool(scene) {
   }
 
   addStoryNpc({
-    id: 'teacher', name: 'Thầy T', role: 'GV Toán · Lớp 10A7', voice: 'teacher',
+    id: 'teacher', name: 'Thầy T', role: 'GV Toán · Lớp 10Ax', voice: 'teacher',
     x: 41.3, y: FH, z: -2.2, rotY: -0.25,
     look: { skin: 0xe3b48a, hair: 0x20150f, hairStyle: 'side', shirt: 0xdfe9f5, pants: 0x2b2f3a, shoes: 0x1a1a1a, tie: 0x3f51b5, collar: true, glasses: true, height: 1.74, longSleeve: true },
     lines: [
-      'Năm học mới bắt đầu rồi, lớp 10A7 của chúng ta ở tầng 2, phòng thứ hai từ phải qua em nhé!',
+      'Năm học mới bắt đầu rồi, lớp 10Ax của chúng ta ở tầng 2, phòng thứ hai từ phải qua em nhé!',
       'Dùng AI để tham khảo thì tốt, nhưng các em phải tự hiểu từng bước giải bài mới tiến bộ bền vững được.',
     ],
   });
 
   addStoryNpc({
-    id: 'hung', name: 'Hùng', role: 'Lớp trưởng 10A7', voice: 'hung',
+    id: 'hung', name: 'Hùng', role: 'Lớp trưởng 10Ax', voice: 'hung',
     x: 41.4, y: FH, z: -12.0, rotY: -Math.PI / 2,
     look: { skin: 0xebb88a, hair: 0x181310, hairStyle: 'short', shirt: 0xf7f9fc, pants: 0x1f2a44, glasses: true, collar: true, bag: 0x2a56c8, height: 1.71 },
     lines: [
-      'Ê cậu, năm học mới rồi! Bảng tên lớp 10A7 đặt ở tầng 2 hành lang kia kìa.',
+      'Ê cậu, năm học mới rồi! Bảng tên lớp 10Ax đặt ở tầng 2 hành lang kia kìa.',
       'Trường đang mở đăng ký cuộc thi "AI là triệu phú – Thử thách kiến thức và tư duy" qua Website đấy, lát về nhà mở máy tính xem thử nha!',
     ],
   });
@@ -728,7 +728,7 @@ export function createSchool(scene) {
   });
 
   addStoryNpc({
-    id: 'ban_n', name: 'Bạn N', role: 'Bạn cùng lớp 10A7', voice: 'yen',
+    id: 'ban_n', name: 'Bạn N', role: 'Bạn cùng lớp 10Ax', voice: 'yen',
     x: 28.4, y: 0, z: -17.0, rotY: 1.57, action: 'read',
     look: { female: true, skirt: true, skin: 0xf3cca7, hair: 0x231610, hairStyle: 'ponytail', shirt: 0xf7f9fc, pants: 0x25346a, tie: 0xc62828, collar: true, bag: 0x3b69c4, height: 1.60 },
     lines: [
@@ -815,12 +815,12 @@ export function createSchool(scene) {
     colliders,
     bounds,
     spawn,
-    // chỗ đứng khi bước ra khỏi lớp 10A7 (tầng 2, phòng thứ 2 từ phải qua, quay mặt ra sân)
+    // chỗ đứng khi bước ra khỏi lớp 10Ax (tầng 2, phòng thứ 2 từ phải qua, quay mặt ra sân)
     classExit: { x: O.x + CLASS_DOOR.x - 1.6, z: O.z + CLASS_DOOR.z, yaw: Math.PI / 2, feet: FH },
     setVisible(v) { g.visible = v; },
     // Đi qua cổng trường ra đường -> hiện bảng chọn địa điểm
     atExit(p) { return p.x > O.x + GATE.x0 - 1 && p.x < O.x + GATE.x1 + 1 && p.z > GATE.z + 0.6; },
-    // Đứng trước cửa lớp 10A7 (tầng 2, phòng giữa của dãy B)
+    // Đứng trước cửa lớp 10Ax (tầng 2, phòng giữa của dãy B)
     atClassDoor(p) {
       if (Math.abs((p.feet || 0) - FH) > 1.2) return false;
       const lx = p.x - O.x, lz = p.z - O.z;

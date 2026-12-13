@@ -5,7 +5,7 @@ import { playClick } from './audio.js';
 
 export const LOCATIONS = [
   { id: 'home', name: 'Nhà', icon: '🏠', desc: 'Ngôi nhà 2 tầng của gia đình bạn (số 12)' },
-  { id: 'school', name: 'Trường học', icon: '🏫', desc: 'Tòa B (lớp 10A7 ở tầng 2, phòng thứ 2 từ phải qua), sân bóng, thư viện, nhà thi đấu' },
+  { id: 'school', name: 'Trường học', icon: '🏫', desc: 'Tòa B (lớp 10Ax ở tầng 2, phòng thứ hai từ phải qua), sân bóng, thư viện, nhà thi đấu' },
 ];
 
 const TIME_LABEL = {

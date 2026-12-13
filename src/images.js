@@ -6,7 +6,7 @@ import { fmtScore, fmtMoney } from './dialogue.js';
 const KEY = 'game3d.photos.v1';
 
 export const PHOTO_DEFS = {
-  classmate: { title: 'Ảnh bạn N (10A7)', src: '/images/classmate.jpg', emoji: '🧑‍🎓', color: '#4f6d7a', file: 'classmate.jpg' },
+  classmate: { title: 'Ảnh bạn N (10Ax)', src: '/images/classmate.jpg', emoji: '🧑‍🎓', color: '#4f6d7a', file: 'classmate.jpg' },
   meme: { title: 'Ảnh cắt ghép đùa quá trớn', src: '/images/meme.jpg', emoji: '⚠️', color: '#d84315', file: 'meme.jpg' },
 };
 

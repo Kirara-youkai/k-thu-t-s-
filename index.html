@@ -46,6 +46,7 @@
       <h2 class="end-name"></h2>
       <p class="end-text"></p>
       <p class="end-summary" hidden></p>
+      <img class="end-meme" alt="Meme kết thúc" hidden>
       <img class="end-cert" alt="Giấy khen" hidden>
       <button type="button" class="end-btn">Về menu</button>
     </div>
@@ -59,6 +60,30 @@
 
   <!-- Nút chuyển giữa laptop và vở (cũng bấm E được) -->
   <button id="switch-btn" type="button" hidden><kbd>E</kbd><span></span></button>
+  <button id="desktop-stand-btn" type="button" hidden>Đứng dậy (Esc)</button>
+
+  <!-- Điều khiển PE (cảm ứng trên điện thoại / chế độ PE) -->
+  <div id="pe-controls" hidden>
+    <div id="pe-joy" aria-label="Di chuyển">
+      <div id="pe-joy-stick"></div>
+    </div>
+    <div class="pe-actions">
+      <button id="pe-interact" type="button" class="pe-btn pe-interact" hidden>F · Tương tác</button>
+      <div class="pe-move-btns">
+        <button id="pe-sprint" type="button" class="pe-btn pe-sprint">Chạy</button>
+        <button id="pe-jump" type="button" class="pe-btn pe-jump">Nhảy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nhắc xoay ngang màn hình khi chơi PE ở chế độ dọc -->
+  <div id="rotate-lock" hidden>
+    <div class="rotate-card">
+      <div class="rotate-icon">📱↻</div>
+      <h2>Vui lòng xoay ngang màn hình</h2>
+      <p>Chế độ PE tối ưu cho màn hình ngang để hiển thị đầy đủ cần điều khiển, nút nhảy và góc nhìn 3D.</p>
+    </div>
+  </div>
 
   <!-- Các màn hình menu -->
   <div id="overlay">
@@ -111,13 +136,104 @@
       </nav>
     </section>
 
-    <section id="settings" class="screen" hidden>
+    <section id="settings" class="screen screen-wide" hidden>
       <h2 class="heading">Setting</h2>
-      <div class="field">
-        <label for="volume">Âm lượng <output id="volume-value">60%</output></label>
-        <input id="volume" type="range" min="0" max="100" step="1" value="60">
+      <div class="set-tabs">
+        <button type="button" class="set-tab active" data-set-tab="audio">🔊 Âm thanh & Chế độ</button>
+        <button type="button" class="set-tab" data-set-tab="guide">🎮 Hướng dẫn cách chơi (PC & PE)</button>
       </div>
-      <nav class="buttons">
+
+      <div id="set-panel-audio" class="set-panel">
+        <div class="field">
+          <label for="volume">Âm lượng <output id="volume-value">60%</output></label>
+          <input id="volume" type="range" min="0" max="100" step="1" value="60">
+        </div>
+        <div class="field">
+          <label>Cấu hình điều khiển</label>
+          <div class="ctrl-mode-btns">
+            <button type="button" class="ctrl-mode-btn active" data-ctrl-mode="auto">Tự động</button>
+            <button type="button" class="ctrl-mode-btn" data-ctrl-mode="pc">PC (Chuột & Phím)</button>
+            <button type="button" class="ctrl-mode-btn" data-ctrl-mode="pe">PE (Điện thoại / Cảm ứng)</button>
+          </div>
+          <p id="ctrl-mode-desc" class="note set-mode-note"></p>
+        </div>
+      </div>
+
+      <div id="set-panel-guide" class="set-panel" hidden>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>💻 Phiên bản PC (Máy tính)</h3>
+            <svg class="guide-svg" viewBox="0 0 360 175" aria-label="Sơ đồ điều khiển PC">
+              <rect x="8" y="8" width="344" height="159" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)"/>
+              <!-- WASD -->
+              <rect x="64" y="24" width="34" height="32" rx="6" fill="#263248" stroke="#ffcd00" stroke-width="2"/>
+              <text x="81" y="45" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">W</text>
+              <rect x="26" y="60" width="34" height="32" rx="6" fill="#263248" stroke="#ffcd00" stroke-width="2"/>
+              <text x="43" y="81" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">A</text>
+              <rect x="64" y="60" width="34" height="32" rx="6" fill="#263248" stroke="#ffcd00" stroke-width="2"/>
+              <text x="81" y="81" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">S</text>
+              <rect x="102" y="60" width="34" height="32" rx="6" fill="#263248" stroke="#ffcd00" stroke-width="2"/>
+              <text x="119" y="81" fill="#fff" font-size="14" font-weight="800" text-anchor="middle">D</text>
+              <!-- Shift + Space -->
+              <rect x="20" y="102" width="56" height="30" rx="6" fill="#263248" stroke="#7fd0ff" stroke-width="1.5"/>
+              <text x="48" y="121" fill="#7fd0ff" font-size="11" font-weight="700" text-anchor="middle">Shift</text>
+              <rect x="82" y="102" width="82" height="30" rx="6" fill="#263248" stroke="#6fe08a" stroke-width="1.5"/>
+              <text x="123" y="121" fill="#6fe08a" font-size="11" font-weight="700" text-anchor="middle">Space (Nhảy)</text>
+              <!-- F E Esc -->
+              <rect x="180" y="24" width="36" height="32" rx="6" fill="#3a2810" stroke="#ffcd00" stroke-width="2"/>
+              <text x="198" y="45" fill="#ffcd00" font-size="14" font-weight="800" text-anchor="middle">F</text>
+              <rect x="180" y="62" width="36" height="32" rx="6" fill="#1e2d48" stroke="#90caf9" stroke-width="1.5"/>
+              <text x="198" y="83" fill="#90caf9" font-size="14" font-weight="800" text-anchor="middle">E</text>
+              <rect x="180" y="102" width="44" height="30" rx="6" fill="#382026" stroke="#ff8a80" stroke-width="1.5"/>
+              <text x="202" y="121" fill="#ff8a80" font-size="11" font-weight="700" text-anchor="middle">Esc</text>
+              <!-- Mouse -->
+              <rect x="266" y="32" width="58" height="86" rx="26" fill="#202a3c" stroke="#cfd8e3" stroke-width="2"/>
+              <line x1="295" y1="32" x2="295" y2="70" stroke="#cfd8e3" stroke-width="1.5"/>
+              <line x1="266" y1="70" x2="324" y2="70" stroke="#cfd8e3" stroke-width="1.5"/>
+              <rect x="291" y="44" width="8" height="16" rx="4" fill="#ffcd00"/>
+              <text x="295" y="138" fill="#dfe8f5" font-size="11" font-weight="700" text-anchor="middle">Chuột: Xoay nhìn</text>
+              <text x="180" y="154" fill="#9fb0c7" font-size="10.5" text-anchor="middle">W/A/S/D: Di chuyển · F: Tương tác · E: Đổi Laptop/Vở · Esc: Rời bàn / Thả chuột</text>
+            </svg>
+            <ul class="guide-list">
+              <li><b>W A S D:</b> Di chuyển · <b>Shift:</b> Chạy nhanh · <b>Space:</b> Nhảy.</li>
+              <li><b>Chuột:</b> Bấm vào màn hình 3D để xoay góc nhìn.</li>
+              <li><b>F:</b> Dùng laptop, mở cửa, nói chuyện, đi ngủ, xoa đầu mèo.</li>
+              <li><b>E / Esc:</b> Chuyển qua lại Laptop ↔ Vở, rời bàn học.</li>
+            </ul>
+          </article>
+
+          <article class="guide-card">
+            <h3>📱 Phiên bản PE (Điện thoại · Xoay ngang)</h3>
+            <svg class="guide-svg" viewBox="0 0 360 175" aria-label="Sơ đồ điều khiển PE">
+              <rect x="14" y="14" width="332" height="147" rx="18" fill="#111927" stroke="#8fb4ff" stroke-width="2.5"/>
+              <rect x="26" y="24" width="308" height="127" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.16)"/>
+              <!-- Left joystick -->
+              <circle cx="84" cy="106" r="34" fill="rgba(255,255,255,0.08)" stroke="#ffcd00" stroke-width="2"/>
+              <circle cx="84" cy="106" r="14" fill="#ffcd00"/>
+              <text x="84" y="58" fill="#ffcd00" font-size="11" font-weight="700" text-anchor="middle">Cần di chuyển</text>
+              <!-- Center look drag -->
+              <path d="M150 76 L204 76 M196 70 L204 76 L196 82 M158 70 L150 76 L158 82" stroke="#90caf9" stroke-width="2" fill="none"/>
+              <text x="178" y="98" fill="#90caf9" font-size="10.5" font-weight="700" text-anchor="middle">Vuốt nửa phải</text>
+              <text x="178" y="112" fill="#90caf9" font-size="10" text-anchor="middle">để xoay góc nhìn</text>
+              <!-- Right PE buttons -->
+              <circle cx="294" cy="116" r="22" fill="#2e7d32" stroke="#a5d6a7" stroke-width="2"/>
+              <text x="294" y="120" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">Nhảy</text>
+              <circle cx="242" cy="122" r="18" fill="#1565c0" stroke="#90caf9" stroke-width="2"/>
+              <text x="242" y="126" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">Chạy</text>
+              <rect x="242" y="42" width="76" height="30" rx="15" fill="#d9534f" stroke="#ffd24a" stroke-width="2"/>
+              <text x="280" y="61" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">F · Dùng</text>
+            </svg>
+            <ul class="guide-list">
+              <li><b>Xoay ngang điện thoại:</b> Tự động mở khóa điều khiển màn hình ngang.</li>
+              <li><b>Cần trái:</b> Kéo để đi lại · <b>Nửa phải màn hình:</b> Vuốt để xoay góc nhìn.</li>
+              <li><b>Nút Nhảy / Chạy / Tương tác (F):</b> Hiện sẵn bên phải màn hình.</li>
+              <li><b>Laptop & Đạp xe:</b> Chạm 1 lần để mở app, dùng nút Trái/Phải/Đạp/Phanh trên màn hình.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+
+      <nav class="buttons set-actions">
         <button data-action="back">Quay lại</button>
       </nav>
     </section>
@@ -135,11 +251,23 @@
       </nav>
     </section>
 
-    <!-- Cẩm nang: tính năng sẽ được thêm sau -->
-    <section id="handbook" class="screen" hidden>
-      <h2 class="heading">Cẩm nang</h2>
-      <p class="note">Tính năng này đang được phát triển và sẽ được thêm vào sau.</p>
-      <nav class="buttons">
+    <!-- Cẩm nang: mở khóa sau khi đạt ít nhất 1 ending -->
+    <section id="handbook" class="screen screen-wide" hidden>
+      <h2 class="heading">Cẩm nang học đường & AI</h2>
+      <div class="hb-layout">
+        <nav class="hb-nav" aria-label="Mục lục cẩm nang">
+          <button type="button" class="hb-nav-btn active" data-topic="about">📖 Về game</button>
+          <button type="button" class="hb-nav-btn" data-topic="message">💡 Nội dung truyền đạt</button>
+          <button type="button" class="hb-nav-btn" data-topic="ai_tips">🤖 Cách sử dụng A.I hiệu quả</button>
+          <button type="button" class="hb-nav-btn" data-topic="safety">🛡️ An toàn dữ liệu & Đạo đức</button>
+          <button type="button" class="hb-nav-btn" data-topic="endings">🏆 Bí kíp mở Ending</button>
+        </nav>
+        <article class="hb-paper">
+          <h3 id="hb-title"></h3>
+          <div id="hb-content"></div>
+        </article>
+      </div>
+      <nav class="buttons hb-actions">
         <button data-action="back">Quay lại</button>
       </nav>
     </section>

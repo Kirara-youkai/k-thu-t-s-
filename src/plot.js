@@ -8,7 +8,7 @@ export const EVENTS = {
   // ---------- Prologue · Sáng Ngày 1: Gặp Bố, Mẹ, Tuấn, Thầy T trực tiếp ----------
   proMom: E(
     'Mẹ', 'mom', 'Nhà bếp · Sáng khai giảng', 'happy',
-    'Con chuẩn bị xong cặp sách hết chưa? Hôm nay bước vào năm học mới ở lớp 10A7 (tầng 2 tòa B) rồi đấy, ăn sáng nhanh kẻo trễ giờ gặp bạn bè nha.',
+    'Con chuẩn bị xong cặp sách hết chưa? Hôm nay bước vào năm học mới ở lớp 10Ax (tầng 2 tòa B) rồi đấy, ăn sáng nhanh kẻo trễ giờ gặp bạn bè nha.',
     [
       {
         t: 'Dạ con ăn ngay đây mẹ! Hôm nay con sẽ chú ý lắng nghe thầy cô ngay từ buổi đầu.',
@@ -51,10 +51,10 @@ export const EVENTS = {
 
   proTuan: E(
     'Tuấn', 'tuan', 'Sân trường · Gặp nhau đầu năm', 'happy',
-    'Ê M! Lên lớp mới rồi, lớp 10A7 của tụi mình chuyển lên tầng 2 tòa B, phòng thứ hai từ phải qua đó. Cậu định lên lớp luôn hay dạo qua thư viện với bạn N trước?',
+    'Ê M! Lên lớp mới rồi, lớp 10Ax của tụi mình chuyển lên tầng 2 tòa B, phòng thứ hai từ phải qua đó. Cậu định lên lớp luôn hay dạo qua thư viện với bạn N trước?',
     [
       {
-        t: 'Lên lớp 10A7 ngay thôi, gặp Thầy T xem năm nay thầy dặn dò gì!',
+        t: 'Lên lớp 10Ax ngay thôi, gặp Thầy T xem năm nay thầy dặn dò gì!',
         fx: { TR: 3, IQ: 1 },
         flags: { proTuanMet: 1 },
         say: 'Tuấn vỗ vai: "Ok chốt! Để tớ đi trước lên cầu thang tòa B tầng 2 nhé, lát gặp trong lớp!"',
@@ -69,14 +69,14 @@ export const EVENTS = {
   ),
 
   proTeacher: E(
-    'Thầy T', 'teacher', 'Lớp 10A7 (Tầng 2) · Buổi học đầu tiên', 'happy',
-    'Chào mừng các em đến với Lớp 10A7! Năm học mới này, thầy sẽ giao bài ôn luyện trực tuyến trên nhóm lớp để rèn nền tảng. Trước khi bước vào bài đầu tiên, em đặt mục tiêu gì cho mình?',
+    'Thầy T', 'teacher', 'Lớp 10Ax (Tầng 2) · Buổi học đầu tiên', 'happy',
+    'Chào mừng các em đến với Lớp 10Ax! Năm học mới này, thầy sẽ giao bài ôn luyện trực tuyến trên nhóm lớp để rèn nền tảng. Trước khi bước vào bài đầu tiên, em đặt mục tiêu gì cho mình?',
     [
       {
         t: 'Em sẽ ưu tiên tự nháp, tự giải từng bước và luôn đối chiếu nguồn kiến thức chuẩn ạ.',
         fx: { IQ: 5, TR: 4, AD: -2 },
         flags: { proGoalSelf: 1 },
-        say: 'Thầy T gật đầu phấn khởi: "Rất tốt! Chiều tối về nhà em mở Zalo lớp 10A7 để nhận đề Toán đầu năm nhé."',
+        say: 'Thầy T gật đầu phấn khởi: "Rất tốt! Chiều tối về nhà em mở Zalo lớp 10Ax để nhận đề Toán đầu năm nhé."',
       },
       {
         t: 'Em sẽ kết hợp AI gợi ý phương pháp những lúc bí, nhưng tự tay viết lời giải và kiểm tra lại.',
@@ -87,7 +87,7 @@ export const EVENTS = {
       {
         t: 'Em muốn hoàn thành bài tập thật nhanh gọn để còn thời gian tham gia hoạt động khác ạ.',
         fx: { AD: 3 },
-        say: 'Thầy T nhắc nhẹ: "Nhanh nhưng phải đi đôi với hiểu bài nhé. Chiều tối về em xem đề trên nhóm lớp 10A7."',
+        say: 'Thầy T nhắc nhẹ: "Nhanh nhưng phải đi đôi với hiểu bài nhé. Chiều tối về em xem đề trên nhóm lớp 10Ax."',
       },
     ],
   ),
@@ -119,14 +119,14 @@ export const EVENTS = {
   ),
 
   c1TeacherSelf: E(
-    'Thầy T', 'teacher', 'Lớp 10A7 · Kiểm tra bài đầu năm', 'happy',
+    'Thầy T', 'teacher', 'Lớp 10Ax · Kiểm tra bài đầu năm', 'happy',
     'Hôm qua thầy xem bài Toán đầu năm của em—cách trình bày nháp và lập luận rất mạch lạc! Giờ lên bảng giải thích lại bước biến đổi chính cho cả lớp nghe nhé?',
     [
       {
         t: 'Dạ vâng thưa thầy, em tự làm nên nhớ rõ từng bước biến đổi ạ!',
         fx: { IQ: 4, TR: 5 },
         flags: { c1TeacherDone: 1 },
-        say: 'Bạn trình bày trôi chảy trước lớp 10A7. Thầy T khen ngợi và cả lớp vỗ tay khích lệ.',
+        say: 'Bạn trình bày trôi chảy trước lớp 10Ax. Thầy T khen ngợi và cả lớp vỗ tay khích lệ.',
       },
       {
         t: 'Em xin trình bày ngắn gọn ý chính rồi nhờ bạn khác góp ý thêm cách giải nhanh hơn.',
@@ -138,7 +138,7 @@ export const EVENTS = {
   ),
 
   c1TeacherHint: E(
-    'Thầy T', 'teacher', 'Lớp 10A7 · Kiểm tra bài đầu năm', 'normal',
+    'Thầy T', 'teacher', 'Lớp 10Ax · Kiểm tra bài đầu năm', 'normal',
     'Thầy thấy hướng tiếp cận bài tối qua của em khá sáng tạo đấy. Có phải em tham khảo thêm công cụ gợi ý rồi tự triển khai lại đúng không?',
     [
       {
@@ -157,7 +157,7 @@ export const EVENTS = {
   ),
 
   c1TeacherCopied: E(
-    'Thầy T', 'teacher', 'Lớp 10A7 · Kiểm tra bài đầu năm', 'worried',
+    'Thầy T', 'teacher', 'Lớp 10Ax · Kiểm tra bài đầu năm', 'worried',
     'Bài Toán tối qua em nộp rất nhanh nhưng bước trung gian hơi nhảy cóc giống văn phong máy giải sẵn. Em giải thích thử xem vì sao lại có hệ số này?',
     [
       {
@@ -176,7 +176,7 @@ export const EVENTS = {
   ),
 
   bffHelp: E(
-    'Tuấn', 'tuan', 'Lớp 10A7 · Giờ ra chơi', 'worried',
+    'Tuấn', 'tuan', 'Lớp 10Ax · Giờ ra chơi', 'worried',
     'Ê M! Tối qua nhà tớ bận quá chưa kịp làm hết bài, m mở vở gửi luôn đáp án cho tớ chép nhanh trước tiết sau đi, thầy sắp thu rồi!',
     [
       {
@@ -218,10 +218,10 @@ export const EVENTS = {
         say: 'Bạn xem nhanh danh sách gợi ý để không quên vở, rồi lập tức xách cặp đi học.',
       },
       {
-        t: 'Thôi kệ, nằm thêm vài phút nữa rồi đi muộn một chút cũng chẳng sao',
+        t: 'Ngủ thêm 5 phút nữa thôi… chắc vẫn kịp mà',
         fx: { IQ: -3, TR: -5 },
         flags: { delayedMorning: 1, lateDay2: 1 },
-        say: 'Bạn chần chừ thêm gần 10 phút nữa, khiến quãng đường đến trường càng gấp gáp hơn.',
+        say: 'Đồng hồ nhảy sang 6 giờ 55 phút! Bạn giật mình bật dậy, vơ vội cặp sách và hốt hoảng lao ra sân dắt xe tới trường!',
       },
     ],
   ),
@@ -234,7 +234,7 @@ export const EVENTS = {
         t: 'Em xin lỗi thầy, tối qua em ngủ muộn nên dậy trễ. Em sẽ rút kinh nghiệm sắp xếp giờ giấc ạ.',
         fx: { TR: 6, IQ: 2 },
         flags: { honestGate: 1 },
-        say: 'Thầy T gật đầu: "Biết nhận lỗi và điều chỉnh thói quen là tốt. Vào lớp 10A7 trên tầng 2 nhanh kẻo lỡ tiết nhé!"',
+        say: 'Thầy T gật đầu: "Biết nhận lỗi và điều chỉnh thói quen là tốt. Vào lớp 10Ax trên tầng 2 nhanh kẻo lỡ tiết nhé!"',
       },
       {
         t: 'Dạ… xe em tự dưng bị tuột xích giữa đường nên tới chậm ạ.',
@@ -435,7 +435,7 @@ export const EVENTS = {
 
   // ---------- Chương 3: Hệ quả trực tiếp tại Trường & Nhà ----------
   teacher: E(
-    'Cô H', 'mai', 'GV Ngữ văn · Lớp 10A7', 'normal',
+    'Cô H', 'mai', 'GV Ngữ văn · Lớp 10Ax', 'normal',
     'Cô xem lại mấy đoạn viết chuẩn bị của em gần đây. Có vài chỗ diễn đạt hơi khác phong cách thường ngày—em có thực sự hiểu rõ và tự làm chủ nội dung mình viết không?',
     [
       {
@@ -460,7 +460,7 @@ export const EVENTS = {
   ),
 
   mate: E(
-    'Bạn N', 'yen', 'Bạn cùng lớp 10A7', 'normal',
+    'Bạn N', 'yen', 'Bạn cùng lớp 10Ax', 'normal',
     'Cậu ơi, xem giúp mình bài tập nhóm này với—mình sợ mấy số liệu mình ghi bị nhầm mất.',
     [
       {

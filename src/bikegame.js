@@ -57,7 +57,19 @@ export function createBikeGame(root, { onExit = () => {} } = {}) {
   root.textContent = '';
   const canvas = document.createElement('canvas');
   canvas.className = 'bike-canvas';
-  root.append(canvas);
+  const peBar = document.createElement('div');
+  peBar.className = 'bike-pe-bar';
+  peBar.innerHTML = `
+    <div class="bike-pe-left">
+      <button type="button" class="bike-pe-btn" data-key="KeyA">◀ Trái</button>
+      <button type="button" class="bike-pe-btn" data-key="KeyD">Phải ▶</button>
+    </div>
+    <button type="button" class="bike-pe-exit">Thoát</button>
+    <div class="bike-pe-right">
+      <button type="button" class="bike-pe-btn boost" data-key="KeyW">⚡ Đạp</button>
+      <button type="button" class="bike-pe-btn brake" data-key="KeyS">🛑 Phanh</button>
+    </div>`;
+  root.append(canvas, peBar);
   const ctx = canvas.getContext('2d');
 
   let open = false, raf = 0, last = 0;
@@ -581,9 +593,19 @@ export function createBikeGame(root, { onExit = () => {} } = {}) {
     const b = buttons.find((b2) => x >= b2.x && x <= b2.x + b2.w && y >= b2.y && y <= b2.y + b2.h);
     if (b) { if (b.act === 'retry') restart(); else exit(); }
   });
-  // cảm ứng: chạm nửa trái / phải màn hình để đổi làn
-  canvas.addEventListener('touchstart', (e) => { const t = e.touches[0]; keys.KeyA = t.clientX < W / 2; keys.KeyD = t.clientX >= W / 2; keys.KeyW = true; }, { passive: true });
-  canvas.addEventListener('touchend', () => { keys.KeyA = keys.KeyD = keys.KeyW = false; }, { passive: true });
+  peBar.querySelectorAll('[data-key]').forEach((btn) => {
+    const code = btn.dataset.key;
+    const down = (e) => { e.preventDefault(); e.stopPropagation(); keys[code] = true; btn.classList.add('active'); if (btn.setPointerCapture) try { btn.setPointerCapture(e.pointerId); } catch {} };
+    const up = (e) => { e.stopPropagation(); keys[code] = false; btn.classList.remove('active'); };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('lostpointercapture', up);
+  });
+  peBar.querySelector('.bike-pe-exit').addEventListener('click', (e) => { e.stopPropagation(); exit(); });
+  // cảm ứng: chạm nửa trái / phải màn hình để đổi làn (nếu chạm trực tiếp lên canvas)
+  canvas.addEventListener('touchstart', (e) => { if (e.target !== canvas) return; const t = e.touches[0]; keys.KeyA = t.clientX < W / 2; keys.KeyD = t.clientX >= W / 2; keys.KeyW = true; }, { passive: true });
+  canvas.addEventListener('touchend', (e) => { if (e.target !== canvas) return; keys.KeyA = keys.KeyD = keys.KeyW = false; }, { passive: true });
 
   return {
     start() {

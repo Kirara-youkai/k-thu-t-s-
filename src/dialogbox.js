@@ -13,7 +13,7 @@ const PORTRAITS = {
     skin: '#ebc09c', hair: '#241812', shirt: '#e08aa0', bun: true, hairType: 'bun',
   },
   teacher: {
-    name: 'Thầy T', role: 'GV Toán · Lớp 10A7', accent: '#90caf9',
+    name: 'Thầy T', role: 'GV Toán · Lớp 10Ax', accent: '#90caf9',
     skin: '#e0b084', hair: '#1d1612', shirt: '#dce8f5', tie: '#283593', glasses: true, hairType: 'side',
   },
   co_h: {
@@ -25,19 +25,19 @@ const PORTRAITS = {
     skin: '#efd0b0', hair: '#1a120e', shirt: '#b388c9', hairType: 'long', female: true,
   },
   tuan: {
-    name: 'Tuấn', role: 'Bạn thân · Lớp 10A7', accent: '#ffb74d',
+    name: 'Tuấn', role: 'Bạn thân · Lớp 10Ax', accent: '#ffb74d',
     skin: '#e6b788', hair: '#181412', shirt: '#f4f6fa', hairType: 'spiky',
   },
   hung: {
-    name: 'Hùng', role: 'Lớp trưởng 10A7', accent: '#81c784',
+    name: 'Hùng', role: 'Lớp trưởng 10Ax', accent: '#81c784',
     skin: '#dfb085', hair: '#141214', shirt: '#f4f6fa', tie: '#c62828', glasses: true, hairType: 'part',
   },
   ban_n: {
-    name: 'Bạn N', role: 'Bạn cùng lớp 10A7', accent: '#ff8a80',
+    name: 'Bạn N', role: 'Bạn cùng lớp 10Ax', accent: '#ff8a80',
     skin: '#f2caa6', hair: '#1f1510', shirt: '#f4f6fa', ribbon: '#d32f2f', hairType: 'ponytail', female: true,
   },
   yen: {
-    name: 'Bạn N', role: 'Bạn cùng lớp 10A7', accent: '#ff8a80',
+    name: 'Bạn N', role: 'Bạn cùng lớp 10Ax', accent: '#ff8a80',
     skin: '#f2caa6', hair: '#1f1510', shirt: '#f4f6fa', ribbon: '#d32f2f', hairType: 'ponytail', female: true,
   },
   cat: {
@@ -45,7 +45,7 @@ const PORTRAITS = {
     cat: true,
   },
   player: {
-    name: 'M', role: 'Học sinh Lớp 10A7', accent: '#4dd0e1',
+    name: 'M', role: 'Học sinh Lớp 10Ax', accent: '#4dd0e1',
     skin: '#e8bc90', hair: '#171210', shirt: '#f4f6fa', hairType: 'short',
   },
   narrator: {

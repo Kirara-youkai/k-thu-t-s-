@@ -18,7 +18,7 @@ export const WAIT = {
 };
 
 export const WHO = {
-  teacher: 'Thầy T (GV Toán 10A7)',
+  teacher: 'Thầy T (GV Toán 10Ax)',
   english: 'Cô Lan (GV Tiếng Anh)',
   literature: 'Cô H (GV Ngữ văn)',
   bffName: 'Tuấn (bạn thân)',
@@ -27,9 +27,9 @@ export const WHO = {
 export function channelDefs({ grade }) {
   return [
     {
-      id: 'class', name: `Lớp ${grade}A7`, color: '#26a69a', group: true, members: 38, unread: 0, autoReply: true,
+      id: 'class', name: `Lớp ${grade}Ax`, color: '#26a69a', group: true, members: 38, unread: 0, autoReply: true,
       messages: [
-        { from: 'them', who: 'Hùng (lớp trưởng)', text: `Chào mừng năm học mới! Lớp ${grade}A7 chuyển lên tầng 2 tòa B (phòng thứ 2 từ phải qua).`, time: '07:15' },
+        { from: 'them', who: 'Hùng (lớp trưởng)', text: `Chào mừng năm học mới! Lớp ${grade}Ax chuyển lên tầng 2 tòa B (phòng thứ 2 từ phải qua).`, time: '07:15' },
         { from: 'them', who: 'Cô H (GV Ngữ văn)', text: 'Website trường vừa mở đăng ký "AI là triệu phú – Thử thách kiến thức và tư duy". Các em mở Trình duyệt Web xem thể lệ và đăng ký đúng thông tin cần thiết nhé!', time: '07:18' },
       ],
       replies: [
@@ -75,7 +75,7 @@ export const DAYS = [
   {
     day: 3, subject: 'essay', subjectName: 'Ngữ văn & Tư duy số',
     announce: [
-      { who: WHO.literature, text: 'Chúc mừng các em đã trải nghiệm cuộc thi "AI là triệu phú"! Chiều nay lớp mình làm bài viết Ngữ văn trên "Kiểm tra online".' },
+      { who: WHO.literature, text: 'Chiều nay lớp mình làm bài viết Ngữ văn trên "Kiểm tra online" nhé.' },
       { who: WHO.literature, text: 'Cô mong được đọc tiếng nói, cảm nhận và quan điểm thật của chính các em.' },
     ],
   },
@@ -83,20 +83,20 @@ export const DAYS = [
 
 export const QUEST = {
   proHome: 'Xuống tầng nói chuyện với Mẹ và Bố, rồi ra cổng sân nhà tới Trường học',
-  proSchool: 'Gặp Tuấn ở sân trường rồi lên tầng 2 tòa B vào Lớp 10A7 (phòng thứ 2 từ phải qua)',
+  proSchool: 'Gặp Tuấn ở sân trường rồi lên tầng 2 tòa B vào Lớp 10Ax (phòng thứ 2 từ phải qua)',
   proClass: 'Nói chuyện với Thầy T (bục giảng) để bắt đầu năm học mới',
-  d2ClassTeacher: 'Trao đổi bài Toán đầu năm với Thầy T tại Lớp 10A7',
-  d2ClassTuan: 'Nói chuyện với Tuấn tại Lớp 10A7 (góc phải lớp)',
+  d2ClassTeacher: 'Trao đổi bài Toán đầu năm với Thầy T tại Lớp 10Ax',
+  d2ClassTuan: 'Nói chuyện với Tuấn tại Lớp 10Ax (góc phải lớp)',
   d3Friend: 'Gặp Tuấn ở sân trường để giải tỏa hiểu lầm',
-  d3Teacher: 'Lên Lớp 10A7 gặp Cô H trao đổi về bài viết',
-  d3Mate: 'Giúp Bạn N kiểm tra bài tập nhóm tại Lớp 10A7',
+  d3Teacher: 'Lên Lớp 10Ax gặp Cô H trao đổi về bài viết',
+  d3Mate: 'Giúp Bạn N kiểm tra bài tập nhóm tại Lớp 10Ax',
   check: 'Mở laptop kiểm tra nhóm Zalo lớp (hoặc xem Website)',
   exam: (d) => `Làm bài ${d.subjectName} trên app Kiểm tra online`,
   react: 'Xem phản hồi trên Zalo',
   sleep: 'Trời đã tối · Đi ngủ để sang ngày mới (đứng gần giường, nhấn F)',
-  contest: 'Mở Trình duyệt Web đăng ký & thi "AI là triệu phú"',
+  contest: 'Tuyến phụ (không bắt buộc): Mở Trình duyệt Web đăng ký & thi "AI là triệu phú"',
   midTitle: 'Ngày 4 · Thi cuối học kỳ',
-  midExam: 'Làm bài thi cuối học kỳ tại lớp 10A7',
+  midExam: 'Làm bài thi cuối học kỳ tại lớp 10Ax',
   midResults: 'Mở laptop xem bảng điểm cuối học kỳ trên Zalo lớp',
 };
 
@@ -105,15 +105,15 @@ export const CAPTIONS = {
   newDay: 'Ngày 2 · Sáng hôm sau — 6 giờ 50 phút...',
   day2Evening: 'Chiều tối Ngày 2 · Tan học trở về nhà...',
   day3Morning: 'Ngày 3 · Cuộc thi "AI là triệu phú – Thử thách kiến thức và tư duy"',
-  day3Campus: 'Buổi chiều Ngày 3 · Sân trường & Lớp 10A7',
+  day3Campus: 'Buổi chiều Ngày 3 · Sân trường & Lớp 10Ax',
   day3Evening: 'Chiều tối Ngày 3 · Trở về nhà hoàn thành bài Ngữ văn...',
-  midterm: 'Ngày 4 · Kỳ thi cuối học kỳ tại lớp 10A7',
+  midterm: 'Ngày 4 · Kỳ thi cuối học kỳ tại lớp 10Ax',
   afterExam: 'Sau kỳ thi cuối học kỳ, bạn trở về nhà...',
 };
 
 export const CUTSCENES = {
   intro: [
-    { who: 'player', speaker: 'Bạn', role: 'Phòng ngủ · Sáng Ngày 1', emotion: 'happy', text: 'Một năm học mới lại bắt đầu rồi! Lớp mình năm nay chuyển lên Lớp 10A7 (tầng 2 tòa B, phòng thứ hai từ phải qua).' },
+    { who: 'player', speaker: 'Bạn', role: 'Phòng ngủ · Sáng Ngày 1', emotion: 'happy', text: 'Một năm học mới lại bắt đầu rồi! Lớp mình năm nay chuyển lên Lớp 10Ax (tầng 2 tòa B, phòng thứ hai từ phải qua).' },
     { who: 'player', speaker: 'Bạn', role: 'Phòng ngủ', emotion: 'normal', text: 'Xuống cầu thang chào Mẹ ở nhà bếp và Bố ở phòng khách một tiếng, rồi mình ra cổng sân nhà tới Trường học nhé!' },
   ],
   day2Alarm: [
@@ -125,38 +125,38 @@ export const CUTSCENES = {
         { who: 'teacher', speaker: 'Thầy T', role: 'Cổng trường', emotion: crashes === 0 ? 'happy' : 'normal', text: crashes === 0
           ? 'May quá, em tới vừa kịp tiếng trống! Dù hơi vội buổi sáng nhưng em giữ bình tĩnh rất tốt.'
           : `Em tới kịp giờ nhưng dọc đường còn va quệt ${crashes} lần. Lần sau nhớ ngủ sớm để sáng không phải hấp tấp nhé!` },
-        { who: 'tuan', speaker: 'Tuấn', role: 'Sân trường', emotion: 'happy', text: 'Nhanh lên tầng 2 vào Lớp 10A7 với tớ thôi, thầy sắp kiểm tra bài Toán tối qua rồi!' },
+        { who: 'tuan', speaker: 'Tuấn', role: 'Sân trường', emotion: 'happy', text: 'Nhanh lên tầng 2 vào Lớp 10Ax với tớ thôi, thầy sắp kiểm tra bài Toán tối qua rồi!' },
       ]
     : [
         { who: 'tuan', speaker: 'Tuấn', role: 'Cổng trường', emotion: 'worried', text: 'Cậu tới trễ mất mấy phút rồi kìa, Thầy T đang đứng ngay trước cổng trường luôn đấy...' },
       ],
   day2ToSchoolHint: [
-    { who: 'player', speaker: 'Bạn', role: 'Sân trường · Tòa B', emotion: 'normal', text: 'Giờ mình leo cầu thang tòa B lên tầng 2, vào Lớp 10A7 (phòng thứ 2 từ phải qua) để gặp Thầy T và Tuấn!' },
+    { who: 'player', speaker: 'Bạn', role: 'Sân trường · Tòa B', emotion: 'normal', text: 'Giờ mình leo cầu thang tòa B lên tầng 2, vào Lớp 10Ax (phòng thứ 2 từ phải qua) để gặp Thầy T và Tuấn!' },
   ],
   day3MorningGuide: [
-    { who: 'hung', speaker: 'Hùng', role: 'Tin nhắn buổi sáng', emotion: 'happy', text: 'Hôm nay mở vòng thi chính thức "AI là triệu phú – Thử thách kiến thức và tư duy" rồi! Ngồi vào laptop mở Trình duyệt Web để đăng ký và vào thi nhé!' },
+    { who: 'hung', speaker: 'Hùng', role: 'Tin nhắn buổi sáng', emotion: 'happy', text: 'Hôm nay mở vòng thi "AI là triệu phú – Thử thách kiến thức và tư duy" (tuyến phụ không bắt buộc)! Nếu muốn tham gia, cậu ngồi vào laptop mở Trình duyệt Web đăng ký & thi — hoặc ra thẳng cổng sân nhà tới trường nhé!' },
   ],
   day3AfterMil: ({ correct, total, usedAI }) => [
     { who: 'mai', speaker: 'Cô H', role: 'Sân khấu Cuộc thi', emotion: correct >= 5 ? 'happy' : 'normal', text: correct >= 5
       ? `Ấn tượng lắm! Em vượt qua ${correct}/${total} câu hỏi đa lĩnh vực.${usedAI ? ' Việc tham khảo gợi ý rồi tự kiểm chứng lại giúp em làm chủ tình huống rất tốt.' : ' Kiến thức tự thân của em rất vững vàng!'}`
       : `Em trả lời đúng ${correct}/${total} câu. Không sao cả—điều quý nhất là em nhận ra đâu là kiến thức thật của mình và cần cẩn trọng hơn khi nghe theo gợi ý máy móc.` },
-    { who: 'tuan', speaker: 'Tuấn', role: 'Sân trường', emotion: 'normal', text: 'Thi xong ra sân trường một lát nhé, với lại Cô H và Bạn N đang đợi cậu trên Lớp 10A7 đấy.' },
+    { who: 'tuan', speaker: 'Tuấn', role: 'Sân trường', emotion: 'normal', text: 'Thi xong ra sân trường một lát nhé, với lại Cô H và Bạn N đang đợi cậu trên Lớp 10Ax đấy.' },
   ],
   day4PreExam: (S) => {
     const f = S.flags || {};
     const st = S.stats || { IQ: 50, AD: 30 };
     if (!f.usedAI || (st.IQ >= 60 && st.AD <= 40)) {
       return [
-        { who: 'player', speaker: 'Bạn', role: 'Lớp 10A7 · Trước giờ phát đề', emotion: 'happy', text: 'Suốt mấy ngày qua mình luôn tự đọc, tự nháp và đối chiếu kiến thức kỹ càng. Giờ vào phòng thi thật thấy đầu óc rất tỉnh táo!' },
+        { who: 'player', speaker: 'Bạn', role: 'Lớp 10Ax · Trước giờ phát đề', emotion: 'happy', text: 'Suốt mấy ngày qua mình luôn tự đọc, tự nháp và đối chiếu kiến thức kỹ càng. Giờ vào phòng thi thật thấy đầu óc rất tỉnh táo!' },
       ];
     }
     if (st.AD >= 58 || f.copied) {
       return [
-        { who: 'player', speaker: 'Bạn', role: 'Lớp 10A7 · Trước giờ phát đề', emotion: 'worried', text: 'Không có máy tính hay AI bên cạnh nữa... Hy vọng những kiến thức mình kịp ôn lại tối qua đủ để làm tốt đề 80 câu này.' },
+        { who: 'player', speaker: 'Bạn', role: 'Lớp 10Ax · Trước giờ phát đề', emotion: 'worried', text: 'Không có máy tính hay AI bên cạnh nữa... Hy vọng những kiến thức mình kịp ôn lại tối qua đủ để làm tốt đề 80 câu này.' },
       ];
     }
     return [
-      { who: 'player', speaker: 'Bạn', role: 'Lớp 10A7 · Trước giờ phát đề', emotion: 'normal', text: 'Đề thi cuối kỳ nằm trước mặt rồi. Hít thở sâu và bình tĩnh vận dụng toàn bộ những gì mình đã tự hiểu nhé!' },
+      { who: 'player', speaker: 'Bạn', role: 'Lớp 10Ax · Trước giờ phát đề', emotion: 'normal', text: 'Đề thi cuối kỳ nằm trước mặt rồi. Hít thở sâu và bình tĩnh vận dụng toàn bộ những gì mình đã tự hiểu nhé!' },
     ];
   },
   chapter4Close: ({ S, endingId, avg, grade }) => {
@@ -164,7 +164,7 @@ export const CUTSCENES = {
     const f = S.flags || {};
     const st = S.stats || { IQ: 50, AD: 30, TR: 50, RISK: 0 };
     lines.push({
-      who: 'teacher', speaker: 'Thầy T', role: `GV Toán · Lớp ${grade}A7`,
+      who: 'teacher', speaker: 'Thầy T', role: `GV Toán · Lớp ${grade}Ax`,
       emotion: avg >= 6.5 ? 'happy' : 'worried',
       text: avg >= 8
         ? `Điểm trung bình ${avg.toFixed(2).replace('.', ',')}đ là kết quả rất xuất sắc! Thầy mừng vì em giữ được tư duy độc lập suốt từ đầu năm học.`
@@ -187,7 +187,7 @@ export const CUTSCENES = {
     }
     if (f.helpedMate && !f.sentMeme) {
       lines.push({
-        who: 'ban_n', speaker: 'Bạn N', role: `Lớp ${grade}A7`, emotion: 'happy',
+        who: 'ban_n', speaker: 'Bạn N', role: `Lớp ${grade}Ax`, emotion: 'happy',
         text: 'Cảm ơn cậu hôm trước đã kiên nhẫn đọc từng lỗi sai và bảo vệ thông tin riêng giúp mình nha!',
       });
     }
@@ -260,7 +260,7 @@ export function getSideInteraction(npcId, S, place) {
         return {
           action: 'sad',
           lines: [{
-            who: 'tuan', speaker: 'Tuấn', role: `Lớp ${grade}A7`, emotion: 'worried',
+            who: 'tuan', speaker: 'Tuấn', role: `Lớp ${grade}Ax`, emotion: 'worried',
             text: 'À ừ... cậu bận hỏi AI thì cứ lo việc của cậu đi. Có gì tớ tự xem lại sách vậy.',
           }],
         };
@@ -269,9 +269,9 @@ export function getSideInteraction(npcId, S, place) {
         action: place === 'school' && day === 1 ? 'wave' : 'cheer',
         lines: [
           {
-            who: 'tuan', speaker: 'Tuấn', role: `Bạn thân · Lớp ${grade}A7`, emotion: 'happy',
+            who: 'tuan', speaker: 'Tuấn', role: `Bạn thân · Lớp ${grade}Ax`, emotion: 'happy',
             text: day === 1
-              ? `Lên tầng 2 tòa B, phòng thứ hai từ phải qua là Lớp ${grade}A7 của tụi mình đó! Năm nay ngồi gần nhau tiếp nha.`
+              ? `Lên tầng 2 tòa B, phòng thứ hai từ phải qua là Lớp ${grade}Ax của tụi mình đó! Năm nay ngồi gần nhau tiếp nha.`
               : f.helpedBff
                 ? 'Nhờ hôm bữa cậu ngồi giảng lại từng bước mà giờ gặp dạng bài tương tự tớ tự giải ngon ơ luôn!'
                 : 'Chiều nay nhớ đọc kỹ thông báo trên Website trường nha, đừng nhấp mấy link giả mạo hỏi mật khẩu đấy!',
@@ -284,7 +284,7 @@ export function getSideInteraction(npcId, S, place) {
         return {
           action: 'sad',
           lines: [{
-            who: 'ban_n', speaker: 'Bạn N', role: `Lớp ${grade}A7`, emotion: 'angry',
+            who: 'ban_n', speaker: 'Bạn N', role: `Lớp ${grade}Ax`, emotion: 'angry',
             text: 'Chuyện ảnh chỉnh sửa lan trên mạng làm mình buồn thật sự... Mình không nghĩ bạn cùng lớp lại làm vậy.',
           }],
         };
@@ -293,7 +293,7 @@ export function getSideInteraction(npcId, S, place) {
         action: 'read',
         lines: [
           {
-            who: 'ban_n', speaker: 'Bạn N', role: `Lớp ${grade}A7`, emotion: 'happy',
+            who: 'ban_n', speaker: 'Bạn N', role: `Lớp ${grade}Ax`, emotion: 'happy',
             text: f.helpedMate
               ? 'Cảm ơn cậu đã chỉ lỗi sai bài nhóm rất kỹ nhé! Làm cùng nhau vừa vui vừa nhớ bài lâu.'
               : day === 1
@@ -308,9 +308,9 @@ export function getSideInteraction(npcId, S, place) {
         action: 'point',
         lines: [
           {
-            who: 'hung', speaker: 'Hùng', role: `Lớp trưởng ${grade}A7`, emotion: 'happy',
+            who: 'hung', speaker: 'Hùng', role: `Lớp trưởng ${grade}Ax`, emotion: 'happy',
             text: day === 1
-              ? `Chào mừng tới Lớp ${grade}A7! Cậu nhìn góc tường phải lớp có bảng Cẩm nang AI học đường đó—hữu ích cực kỳ luôn.`
+              ? `Chào mừng tới Lớp ${grade}Ax! Cậu nhìn góc tường phải lớp có bảng Cẩm nang AI học đường đó—hữu ích cực kỳ luôn.`
               : f.milDone
                 ? `Cậu thi "AI là triệu phú" xong rồi hả? Nghe nói điểm ${f.milCorrect || 0}/15 câu ấn tượng lắm!`
                 : 'Ngày 3 trường mình mở vòng thi "AI là triệu phú" trên Website đó, cậu nhớ kiểm tra đúng tên miền .edu.vn trước khi đăng ký nha!',
@@ -327,7 +327,7 @@ export function getSideInteraction(npcId, S, place) {
             text: f.milDone
               ? 'Sau cuộc thi "AI là triệu phú", em hãy tiếp tục giữ tinh thần tò mò và thói quen kiểm chứng thông tin nhé!'
               : day === 1
-                ? `Chào em đến với Lớp ${grade}A7! Cô rất mong đọc những bài viết mang cảm xúc thật của riêng em trong năm học mới.`
+                ? `Chào em đến với Lớp ${grade}Ax! Cô rất mong đọc những bài viết mang cảm xúc thật của riêng em trong năm học mới.`
                 : 'AI có thể gợi ý dàn ý nhanh, nhưng chỉ trải nghiệm thật của chính em mới làm bài văn có hồn.',
           },
         ],
@@ -339,12 +339,12 @@ export function getSideInteraction(npcId, S, place) {
         action: st.AD >= 55 ? 'think' : 'talk',
         lines: [
           {
-            who: 'teacher', speaker: 'Thầy T', role: `GV Toán · Lớp ${grade}A7`,
+            who: 'teacher', speaker: 'Thầy T', role: `GV Toán · Lớp ${grade}Ax`,
             emotion: f.lied ? 'worried' : 'normal',
             text: f.lied
               ? 'Thầy mong từ giờ đến cuối kỳ em sẽ trung thực hơn với việc học của chính mình.'
               : day === 1
-                ? `Lớp ${grade}A7 nằm ở tầng 2 tòa B, phòng thứ 2 từ phải qua. Chiều về em mở Zalo lớp nhận bài Toán đầu năm nhé.`
+                ? `Lớp ${grade}Ax nằm ở tầng 2 tòa B, phòng thứ 2 từ phải qua. Chiều về em mở Zalo lớp nhận bài Toán đầu năm nhé.`
                 : 'Kỳ thi cuối học kỳ sẽ làm trực tiếp trên giấy tại lớp—tự ôn tập từng chút mỗi ngày là cách chắc chắn nhất.',
           },
         ],
@@ -379,7 +379,7 @@ export const REACT = {
       'Hãy chuẩn bị thật nghiêm túc cho kỳ thi cuối học kỳ ngày mai nhé.',
     ],
     midterm: [
-      'Thông báo quan trọng: Ngày mai lớp 10A7 (tầng 2, phòng thứ 2 từ phải qua) sẽ thi cuối học kỳ trên giấy.',
+      'Thông báo quan trọng: Ngày mai lớp 10Ax (tầng 2, phòng thứ 2 từ phải qua) sẽ thi cuối học kỳ trên giấy.',
       'Mọi kiến thức đều do chính bản thân các em tự làm bài—chúc cả lớp ôn tập thật tốt!',
     ],
   },
@@ -402,7 +402,7 @@ export const MEME = {
 };
 
 export const MIDTERM = {
-  resultText: 'Bảng điểm thi cuối học kỳ lớp 10A7 đã có rồi các em nhé.',
+  resultText: 'Bảng điểm thi cuối học kỳ lớp 10Ax đã có rồi các em nhé.',
   classmates: [['Bùi Tấn H', 7], ['Trần Văn Đ', 6.25], ['Nguyễn Ngọc N', 9.25], ['Lê Thu H', 8.25], ['Phạm Quốc K', 5.5], ['Đặng Minh T', 7.75], ['Võ Ngọc A', 4.75]],
   playerRow: 2,
 };
@@ -456,7 +456,7 @@ export const ENDINGS = {
   good02: {
     title: 'GOOD ENDING 02 · LAN TỎA',
     name: 'Người truyền cảm hứng',
-    text: 'Không chỉ cải thiện tư duy độc lập của riêng mình, bạn còn sẵn sàng giảng bài giúp bạn bè hiểu bản chất và sử dụng AI có trách nhiệm. Bạn trở thành điểm tựa tích cực trong lớp 10A7.',
+    text: 'Không chỉ cải thiện tư duy độc lập của riêng mình, bạn còn sẵn sàng giảng bài giúp bạn bè hiểu bản chất và sử dụng AI có trách nhiệm. Bạn trở thành điểm tựa tích cực trong lớp 10Ax.',
   },
   good03: {
     title: 'GOOD ENDING 03 · GIA ĐÌNH',
@@ -482,6 +482,20 @@ export const ENDINGS = {
     title: 'SECRET ENDING 02 · LÀM CHỦ CÔNG NGHỆ',
     name: 'Người làm chủ tương lai',
     text: 'Không né tránh AI cũng không phụ thuộc vào AI—bạn biết đặt câu hỏi đúng, kiểm chứng thông tin, bảo vệ dữ liệu cá nhân và giúp đỡ tập thể. Bạn trở thành gương mặt tiêu biểu trong dự án ứng dụng AI có trách nhiệm của trường!',
+  },
+  mil_win: {
+    title: 'HIDDEN ENDING · AI LÀ TRIỆU PHÚ',
+    name: 'Bạn đã là triệu phú',
+    text: 'Kiến thức A.I của bạn thật đáng ngưỡng mộ',
+    meme: '/images/mil_win_meme.jpg',
+    hidden: true,
+  },
+  mil_lose: {
+    title: 'HIDDEN ENDING · AI LÀ TRIỆU PHÚ',
+    name: 'Chúc bạn may mắn lần sau',
+    text: 'Cần nỗ lực nghiên cứu sử dụng A.I 1 cách sao cho hiệu quả hơn nhé!',
+    meme: '/images/mil_lose_meme.jpg',
+    hidden: true,
   },
 };
 

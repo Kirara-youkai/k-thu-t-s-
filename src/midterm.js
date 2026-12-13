@@ -57,7 +57,7 @@ export function createMidterm(root) {
         <div class="mt-bar"><span class="mt-progress"></span><button type="button" class="mt-submit">Nộp bài</button></div>
         <div class="mt-scroll"><article class="mt-paper">
           <header class="mt-head">
-            <div class="mt-school">TRƯỜNG THPT · LỚP ${d.grade}A7</div>
+            <div class="mt-school">TRƯỜNG THPT · LỚP ${d.grade}Ax</div>
             <h2>ĐỀ KIỂM TRA GIỮA KÌ</h2>
             <div class="mt-meta">Môn: Toán + Tiếng Anh · Thời gian: 90 phút</div>
             <div class="mt-name">Họ và tên: <u>${esc(d.name)}</u></div>

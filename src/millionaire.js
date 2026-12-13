@@ -370,7 +370,7 @@ export function createMillionaire(scene, root, { camera, onExit = () => {} }) {
     );
     const row = el('div', 'mil-endbtns');
     const again = el('button', 'mil-btn', 'Chơi lại'); again.type = 'button';
-    const quit = el('button', 'mil-btn alt', 'Thoát'); quit.type = 'button';
+    const quit = el('button', 'mil-btn alt', 'Xem kết quả'); quit.type = 'button';
     again.addEventListener('click', () => start());
     quit.addEventListener('click', () => exit());
     row.append(again, quit); endCard.append(row);
@@ -461,7 +461,9 @@ export function createMillionaire(scene, root, { camera, onExit = () => {} }) {
   // ================= Điều khiển =================
   function exit() {
     if (!open) return;
-    const r = lastResult || { correct, total: qs.length, prize: prizeAfterLoss(correct), won: false };
+    const r = lastResult
+      ? { ...lastResult, completed: true }
+      : { correct, total: qs.length, prize: prizeAfterLoss(correct), won: false, completed: false };
     close();
     onExit(r);
   }

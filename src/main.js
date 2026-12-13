@@ -9,9 +9,9 @@ import { createNotebook } from './notebook.js';
 import { setScene, playStep, playJump, playLand, playAlarm } from './audio.js';
 import { setMusicPlace, showMusicCard } from './music.js';
 import { createStory } from './story.js';
-import { createClassroom } from './classroom.js';
+import { createClassroom, CLASS_ORIGIN } from './classroom.js';
 import { createHouse } from './house.js';
-import { createSchool } from './school.js';
+import { createSchool, SCHOOL_ORIGIN } from './school.js';
 import { createBikeGame } from './bikegame.js';
 import { createMillionaire } from './millionaire.js';
 import { createCat } from './cat.js';
@@ -19,6 +19,7 @@ import { createTravelMenu } from './travel.js';
 import { createMidterm } from './midterm.js';
 import { createDialogBox } from './dialogbox.js';
 import { imageURL } from './images.js';
+import { getControlMode } from './save.js';
 
 const { scene, camera, renderer, setTimeOfDay: setSceneTime } = createScene();
 const room = createRoom(scene);
@@ -49,6 +50,43 @@ const midterm = createMidterm(paperEl);
 const travelEl = $('travel');
 const crosshairEl = $('crosshair');
 const dialog = createDialogBox($('dialog-ui'));
+const peControlsEl = $('pe-controls');
+const peJoyEl = $('pe-joy');
+const peJoyStickEl = $('pe-joy-stick');
+const peInteractBtn = $('pe-interact');
+const peSprintBtn = $('pe-sprint');
+const peJumpBtn = $('pe-jump');
+const rotateLockEl = $('rotate-lock');
+const standBtn = $('desktop-stand-btn');
+
+// Mũi tên chỉ dẫn nhiệm vụ phát sáng trên mặt đất
+const questArrow = new THREE.Group();
+{
+  const s = new THREE.Shape();
+  s.moveTo(0, 0.34);
+  s.lineTo(0.22, 0.04);
+  s.lineTo(0.09, 0.04);
+  s.lineTo(0.09, -0.26);
+  s.lineTo(-0.09, -0.26);
+  s.lineTo(-0.09, 0.04);
+  s.lineTo(-0.22, 0.04);
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: false });
+  geo.rotateX(Math.PI / 2);
+  const arrowMesh = new THREE.Mesh(
+    geo,
+    new THREE.MeshBasicMaterial({ color: 0xffd22a, side: THREE.DoubleSide }),
+  );
+  const rim = new THREE.Mesh(
+    new THREE.RingGeometry(0.28, 0.36, 28),
+    new THREE.MeshBasicMaterial({ color: 0xffe875, transparent: true, opacity: 0.65, side: THREE.DoubleSide }),
+  );
+  rim.rotation.x = -Math.PI / 2;
+  rim.position.y = -0.015;
+  questArrow.add(arrowMesh, rim);
+  questArrow.visible = false;
+  scene.add(questArrow);
+}
 
 // Con mèo sống trong phòng ngủ
 const cat = createCat(scene, { rects: room.colliders, bounds: ROOM, start: { x: -0.2, z: 0.6 } });
@@ -70,7 +108,7 @@ function setPlace(id) {
 }
 
 const HINT_PLAY = 'Bấm vào cảnh để xoay góc nhìn. W A S D đi, Shift chạy, Space nhảy. F: dùng laptop, nói chuyện với Bố/Mẹ, mở cửa, kiểm tra xe đạp, xoa đầu mèo. Ra cổng sân nhà để đến trường (ban ngày). Esc thả chuột.';
-const HINT_SCHOOL = 'W A S D đi, Shift chạy, Space nhảy. F: trò chuyện với thầy cô/bạn bè (tìm biểu tượng vàng !) hoặc vào LỚP 10A7 (tầng 2 tòa B, phòng thứ 2 từ phải qua). Ra cổng trường để về nhà. Esc thả chuột.';
+const HINT_SCHOOL = 'W A S D đi, Shift chạy, Space nhảy. F: trò chuyện với thầy cô/bạn bè (tìm biểu tượng vàng !) hoặc vào LỚP 10Ax (tầng 2 tòa B, phòng thứ 2 từ phải qua). Ra cổng trường để về nhà. Esc thả chuột.';
 const HINT_FREECLASS = 'Lớp học tầng 2 của bạn. W A S D đi lại, nhấn F để trò chuyện với Thầy T, Cô H, Tuấn, Hùng, Bạn N. Bước ra cửa sau lớp (góc phải) để quay lại hành lang tầng 2. Esc thả chuột.';
 const HINT_CLASS = 'Làm bài thi cuối học kỳ trên tờ giấy. Cuộn để xem hết 80 câu, bấm Nộp bài khi làm xong.';
 const HINT_LAPTOP = 'E (khi không đang gõ) hoặc nút bên dưới: chuyển sang ghi bài vào vở. Esc: rời khỏi bàn học.';
@@ -203,39 +241,47 @@ function leaveLaptop() {
       player.setEnabled(true);
       state = 'playing';
       hintEl.textContent = HINT_PLAY;
-      const p = renderer.domElement.requestPointerLock();
-      if (p && p.catch) p.catch(() => {});
+      if (!isPEActive()) {
+        const p = renderer.domElement.requestPointerLock();
+        if (p && p.catch) p.catch(() => {});
+      }
     }));
 }
 
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 
+function triggerInteract() {
+  if (state !== 'playing') return;
+  const pp = player.getPosition();
+  if (place === 'home') {
+    const door = nearDoor();
+    const npc = house.nearestNpc(pp);
+    if (story.canSleep() && nearBed()) story.sleep();
+    else if (nearDesk()) enterLaptop();
+    else if (npc && !door) talkToNpc(npc);
+    else if (door) house.toggleDoor(door, pp);
+    else if (house.nearBike(pp)) inspectBike();
+    else if (catInReach()) cat.pet();
+  } else if (place === 'school') {
+    const npc = school.nearestNpc(pp);
+    if (npc) talkToNpc(npc);
+    else if (school.atClassDoor(pp)) goClass(true);
+  } else if (place === 'class') {
+    const npc = classroom.nearestNpc(pp);
+    if (npc) talkToNpc(npc);
+  }
+}
+
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const atDesk = state === 'laptop' || state === 'notebook';
-  if (e.code === 'KeyF' && state === 'playing') {
-    const pp = player.getPosition();
-    if (place === 'home') {
-      const door = nearDoor();
-      const npc = house.nearestNpc(pp);
-      if (story.canSleep() && nearBed()) story.sleep();
-      else if (nearDesk()) enterLaptop();
-      else if (npc && !door) talkToNpc(npc);
-      else if (door) house.toggleDoor(door, pp);
-      else if (house.nearBike(pp)) inspectBike();
-      else if (catInReach()) cat.pet();
-    } else if (place === 'school') {
-      const npc = school.nearestNpc(pp);
-      if (npc) talkToNpc(npc);
-      else if (school.atClassDoor(pp)) goClass(true);
-    } else if (place === 'class') {
-      const npc = classroom.nearestNpc(pp);
-      if (npc) talkToNpc(npc);
-    }
-  } else if (e.code === 'KeyE' && atDesk && !isTyping(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey) switchView();
+  if (e.code === 'KeyF' && state === 'playing') triggerInteract();
+  else if (e.code === 'KeyE' && atDesk && !isTyping(e.target) && !e.ctrlKey && !e.metaKey && !e.altKey) switchView();
   else if (e.code === 'Escape' && atDesk) leaveLaptop();
 });
 switchBtn.addEventListener('click', switchView);
+standBtn.addEventListener('click', leaveLaptop);
+peInteractBtn.addEventListener('click', triggerInteract);
 addEventListener('resize', () => {
   if (state === 'laptop') placeScreen();
   else if (state === 'notebook') placeNotebook();
@@ -409,7 +455,7 @@ function syncActors(S, { gateBriefing = false } = {}) {
     if (f.sentMeme) school.setNpcState('ban_n', { action: 'sad' });
   }
 
-  // Lớp 10A7
+  // Lớp 10Ax
   if (step === 'p1_class') {
     classroom.setNpcState('teacher', { marker: 'quest' });
     classroom.setNpcState('co_h', { marker: 'chat' });
@@ -491,7 +537,7 @@ const stage = {
     hintEl.textContent = HINT_PLAY;
     await blackOut(1200);
     setCutscene(false);
-    if (!dialog.isOpen()) {
+    if (!dialog.isOpen() && !isPEActive()) {
       const p = renderer.domElement.requestPointerLock();
       if (p && p.catch) p.catch(() => {});
     }
@@ -529,7 +575,7 @@ const stage = {
     player.setEnabled(false);
     document.exitPointerLock();
     travel.hide();
-    classroom.setClassName(`${data.grade}A7`);
+    classroom.setClassName(`${data.grade}Ax`);
     classroom.setMode('exam');
     classroom.setVisible(true);
     const pose = poseFacing(classroom.seat.pos, classroom.seat.target);
@@ -588,6 +634,11 @@ const stage = {
       sumEl.hidden = !e.summary;
       sumEl.textContent = e.summary || '';
     }
+    const meme = endingEl.querySelector('.end-meme');
+    if (meme) {
+      meme.hidden = !e.meme;
+      if (e.meme) meme.src = e.meme;
+    }
     const cert = endingEl.querySelector('.end-cert');
     cert.hidden = !e.certificate;
     if (e.certificate) cert.src = imageURL({ kind: 'certificate', name: e.certificate });
@@ -636,8 +687,10 @@ function resumePlay() {
   state = 'playing';
   hintEl.textContent = place === 'school' ? HINT_SCHOOL : place === 'class' ? HINT_FREECLASS : HINT_PLAY;
   player.setEnabled(true);
-  const p = renderer.domElement.requestPointerLock();
-  if (p && p.catch) p.catch(() => {});
+  if (!isPEActive()) {
+    const p = renderer.domElement.requestPointerLock();
+    if (p && p.catch) p.catch(() => {});
+  }
 }
 
 function stayHere() {
@@ -707,7 +760,7 @@ async function travelTo(id) {
   resumePlay();
 }
 
-// Vào lớp 10A7 (tầng 2, into = true) hoặc bước ra hành lang tầng 2 (into = false)
+// Vào lớp 10Ax (tầng 2, into = true) hoặc bước ra hành lang tầng 2 (into = false)
 async function goClass(into) {
   const token = ++moveToken;
   promptEl.hidden = true;
@@ -718,7 +771,7 @@ async function goClass(into) {
   if (token !== moveToken) return;
   if (into) {
     const info = story.getInfo();
-    classroom.setClassName(`${info ? info.grade : 10}A7`);
+    classroom.setClassName(`${info ? info.grade : 10}Ax`);
     setPlace('class');
     player.setPose(classroom.spawn.x, classroom.spawn.z, 0, 0);
   } else {
@@ -750,6 +803,217 @@ renderer.domElement.addEventListener('mousedown', (e) => {
   if (cat.raycast(raycaster, 2.4)) cat.pet();
 });
 
+// ---------- PE (Mobile / Touch) & Mũi tên chỉ đường ----------
+const detectTouchDevice = () =>
+  (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+  (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) <= 1024);
+
+const isPEActive = () => {
+  const m = getControlMode();
+  return m === 'pe' || (m === 'auto' && detectTouchDevice());
+};
+
+let peSprintOn = false;
+function resetPEInputs() {
+  peSprintOn = false;
+  if (peSprintBtn) peSprintBtn.classList.remove('active');
+  if (peJoyStickEl) peJoyStickEl.style.transform = '';
+  player.setVirtualMove(0, 0);
+  player.setVirtualSprint(false);
+}
+
+function updatePEUI() {
+  const pe = isPEActive();
+  document.body.classList.toggle('pe-mode', pe);
+  player.setTouchMode(pe);
+  const portraitBlock = pe && detectTouchDevice() && innerHeight > innerWidth;
+  if (rotateLockEl) rotateLockEl.hidden = !portraitBlock;
+
+  const canShowControls = pe && state === 'playing' && !dialog.isOpen() && !travel.isOpen() && !bike.isOpen() && !millionaire.isOpen() && endingEl.hidden;
+  if (peControlsEl) peControlsEl.hidden = !canShowControls;
+  if (!canShowControls) resetPEInputs();
+  if (standBtn) standBtn.hidden = !(pe && (state === 'laptop' || state === 'notebook'));
+}
+
+// Joystick ảo bên trái
+let joyPointerId = null;
+function updateJoyFromClient(cx, cy) {
+  const rect = peJoyEl.getBoundingClientRect();
+  const r = rect.width / 2;
+  let dx = cx - (rect.left + r);
+  let dy = cy - (rect.top + r);
+  const maxR = r * 0.72;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+  peJoyStickEl.style.transform = `translate(${dx}px, ${dy}px)`;
+  player.setVirtualMove(dx / maxR, -dy / maxR);
+}
+if (peJoyEl) {
+  peJoyEl.addEventListener('pointerdown', (e) => {
+    if (joyPointerId !== null) return;
+    e.preventDefault(); e.stopPropagation();
+    joyPointerId = e.pointerId;
+    try { peJoyEl.setPointerCapture(e.pointerId); } catch {}
+    updateJoyFromClient(e.clientX, e.clientY);
+  });
+  peJoyEl.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== joyPointerId) return;
+    e.preventDefault();
+    updateJoyFromClient(e.clientX, e.clientY);
+  });
+  const endJoy = (e) => {
+    if (e.pointerId !== joyPointerId) return;
+    joyPointerId = null;
+    peJoyStickEl.style.transform = '';
+    player.setVirtualMove(0, 0);
+  };
+  peJoyEl.addEventListener('pointerup', endJoy);
+  peJoyEl.addEventListener('pointercancel', endJoy);
+  peJoyEl.addEventListener('lostpointercapture', endJoy);
+}
+if (peJumpBtn) {
+  peJumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); player.triggerVirtualJump(); });
+}
+if (peSprintBtn) {
+  peSprintBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    peSprintOn = !peSprintOn;
+    peSprintBtn.classList.toggle('active', peSprintOn);
+    player.setVirtualSprint(peSprintOn);
+  });
+}
+
+// Vuốt nửa phải màn hình (trên canvas 3D) để xoay góc nhìn ở chế độ PE
+let lookPointerId = null, lookLastX = 0, lookLastY = 0;
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (!isPEActive() || state !== 'playing') return;
+  if (e.pointerType === 'mouse' && getControlMode() !== 'pe') return;
+  if (lookPointerId !== null) return;
+  lookPointerId = e.pointerId;
+  lookLastX = e.clientX;
+  lookLastY = e.clientY;
+  try { renderer.domElement.setPointerCapture(e.pointerId); } catch {}
+});
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== lookPointerId) return;
+  player.addLookDelta(e.clientX - lookLastX, e.clientY - lookLastY);
+  lookLastX = e.clientX;
+  lookLastY = e.clientY;
+});
+const endLook = (e) => { if (e.pointerId === lookPointerId) lookPointerId = null; };
+renderer.domElement.addEventListener('pointerup', endLook);
+renderer.domElement.addEventListener('pointercancel', endLook);
+renderer.domElement.addEventListener('lostpointercapture', endLook);
+
+// Chỉ dẫn đường đi trên mặt đất bằng mũi tên 3D
+function getQuestWaypoint(pp) {
+  const S = story.getState();
+  if (!S) return null;
+  const f = S.flags || {};
+  const step = S.step || '';
+
+  if (place === 'home') {
+    const routeHome = (tx, ty, tz) => {
+      if (ty < 1 && pp.feet > 1.8) {
+        return pp.x > -1.0 ? { x: -1.9, y: 3.1, z: 2.35 } : { x: -1.9, y: 1.4, z: 6.2 };
+      }
+      const pInBed = pp.feet < 1.5 && pp.x < 2.25 && pp.z < 2.05;
+      const tInBed = ty < 1 && tx < 2.25 && tz < 2.05;
+      if (pInBed && !tInBed) return { x: 1.2, y: 0, z: 2.05 };
+      if (!pInBed && tInBed) return { x: 1.2, y: 0, z: 2.05 };
+      if (tx > 5.0 && tz < 2.0 && pp.x < 4.3 && pp.z < 5.0) return { x: 4.3, y: 0, z: 5.85 };
+      if (tz > 7.5 && pp.z < 6.45 && Math.abs(pp.x - 0.55) > 0.75) return { x: 0.55, y: 0, z: 6.55 };
+      return { x: tx, y: ty, z: tz };
+    };
+
+    if (step === 'p1_home') {
+      if (!f.ev_proMom) return routeHome(5.95, 0, -1.1);
+      if (!f.ev_proDad) return routeHome(0.05, 0, 4.9);
+      return routeHome(0.55, 0, 10.9);
+    }
+    if (step === 'p1_school' || step === 'd2_class' || step === 'd3_campus') {
+      return routeHome(0.55, 0, 10.9);
+    }
+    if (step === 'd3_contest') {
+      if (!f.webRegistered && pp.z < 2.05 && pp.x < 2.25) return routeHome(0.4, 0, -0.95);
+      return routeHome(0.55, 0, 10.9);
+    }
+    if (/^d\d_(check|exam|react)$/.test(step) || step === 'm_results') {
+      return routeHome(0.4, 0, -0.95);
+    }
+    if (/^d\d_sleep$/.test(step)) {
+      return routeHome(-1.3, 0, -1.0);
+    }
+    return null;
+  }
+
+  if (place === 'school') {
+    const O = SCHOOL_ORIGIN;
+    const toWorld = (lx, ly, lz) => ({ x: O.x + lx, y: ly, z: O.z + lz });
+    const routeSchool = (tx, ty, lz) => {
+      if (ty > 2.5 && pp.feet < 3.0) {
+        if (pp.feet < 1.3) return toWorld(41.45, 0, 11.4);
+        return toWorld(44.25, 3.0, 11.0);
+      }
+      if (ty < 1.0 && pp.feet > 2.5) {
+        return toWorld(44.25, 3.6, 11.2);
+      }
+      return toWorld(tx, ty, lz);
+    };
+
+    if (step === 'p1_school') {
+      if (!f.ev_proTuan) return routeSchool(24.5, 0, 37.5);
+      return routeSchool(42.5, 3.6, -5.55);
+    }
+    if (step === 'd2_class') {
+      return routeSchool(42.5, 3.6, -5.55);
+    }
+    if (step === 'd3_campus') {
+      if (!f.ev_friend) return routeSchool(24.5, 0, 37.5);
+      return routeSchool(42.5, 3.6, -5.55);
+    }
+    return routeSchool(23.0, 0, 48.8);
+  }
+
+  if (place === 'class') {
+    const O = CLASS_ORIGIN;
+    const toWorld = (lx, lz) => ({ x: O.x + lx, y: 0, z: O.z + lz });
+    if (step === 'p1_class') return toWorld(-0.1, -3.25);
+    if (step === 'd2_class') {
+      if (!f.ev_c1_teacherDone) return toWorld(-0.1, -3.25);
+      if (!f.ev_bffHelp) return toWorld(3.35, 1.2);
+      return null;
+    }
+    if (step === 'd3_campus') {
+      if (!f.ev_friend) return toWorld(3.0, 4.4);
+      if (!f.ev_teacher) return toWorld(1.35, -3.2);
+      if (!f.ev_mate) return toWorld(-3.25, 1.65);
+      return null;
+    }
+    return toWorld(3.0, 4.4);
+  }
+  return null;
+}
+
+function updateQuestArrow(pp, t) {
+  if (state !== 'playing') { questArrow.visible = false; return; }
+  const wp = getQuestWaypoint(pp);
+  if (!wp) { questArrow.visible = false; return; }
+  const dx = wp.x - pp.x;
+  const dz = wp.z - pp.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist < 0.85) { questArrow.visible = false; return; }
+  const stepAhead = Math.min(1.35, dist * 0.55);
+  const nx = dx / dist, nz = dz / dist;
+  questArrow.position.set(
+    pp.x + nx * stepAhead,
+    pp.feet + 0.06 + Math.sin(t * 4.5) * 0.015,
+    pp.z + nz * stepAhead,
+  );
+  questArrow.rotation.y = Math.atan2(dx, dz);
+  questArrow.visible = true;
+}
+
 // ---------- Menu ----------
 function enterGame() {
   cleanScenes();
@@ -760,8 +1024,10 @@ function enterGame() {
   hintEl.textContent = HINT_PLAY;
   setPlace('home');
   player.setEnabled(true);
-  const p = renderer.domElement.requestPointerLock();
-  if (p && p.catch) p.catch(() => {});
+  if (!isPEActive()) {
+    const p = renderer.domElement.requestPointerLock();
+    if (p && p.catch) p.catch(() => {});
+  }
 }
 
 function backToMenu() {
@@ -780,6 +1046,7 @@ const ui = createUI({
   onReset() { story.resetAll(); },
   onNewGame({ grade, name }) { enterGame(); story.startNew({ grade, name }); },
   onMenu: backToMenu,
+  onControlModeChange() { updatePEUI(); },
 });
 endingEl.querySelector('.end-btn').addEventListener('click', () => { backToMenu(); ui.show('menu'); });
 
@@ -819,7 +1086,7 @@ function loop() {
       else if (npc) { promptText.textContent = 'để nói chuyện với ' + npc.name; promptEl.hidden = false; }
       else if (school.atClassDoor(pp)) {
         const info = story.getInfo();
-        promptText.textContent = `để vào lớp ${info ? info.grade : 10}A7 (tầng 2)`;
+        promptText.textContent = `để vào lớp ${info ? info.grade : 10}Ax (tầng 2)`;
         promptEl.hidden = false;
       }
       else promptEl.hidden = true;
@@ -838,9 +1105,16 @@ function loop() {
     camera.position.y = 1.68 + Math.sin(t * 22) * 0.015;
   }
 
+  updatePEUI();
+  if (peInteractBtn) {
+    peInteractBtn.hidden = promptEl.hidden;
+    if (!promptEl.hidden) peInteractBtn.textContent = 'F · ' + promptText.textContent.replace(/^để\s+/i, '');
+  }
+
   if (millionaire.isOpen()) millionaire.update(dt);
   room.update(dt);
   const pp = player.getPosition();
+  updateQuestArrow(pp, clock.elapsedTime);
   house.update(dt, place === 'home' ? pp : null);
   school.update(dt, place === 'school' ? pp : null);
   classroom.update(dt, place === 'class' ? pp : null);

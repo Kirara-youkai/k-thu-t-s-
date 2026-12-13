@@ -154,7 +154,7 @@ export function createExam() {
   el.className = 'ko';
   el.innerHTML = `
     <aside class="ko-side">
-      <div class="ko-student"><b>${esc(playerName)}</b><span>Lớp ${currentGrade}A7</span></div>
+      <div class="ko-student"><b>${esc(playerName)}</b><span>Lớp ${currentGrade}Ax</span></div>
       <nav class="ko-tabs"></nav>
     </aside>
     <section class="ko-main">

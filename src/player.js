@@ -17,7 +17,9 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
   let yaw = 0, pitch = 0, velY = 0;
   let x = spawn.x, z = spawn.z, feet = 0;
   let enabled = false;
+  let touchMode = false;
   let stepTimer = 0;
+  let vMoveX = 0, vMoveY = 0, vSprint = false, vJumpQueued = false;
   const keys = {};
 
   addEventListener('keydown', (e) => {
@@ -27,7 +29,7 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
   });
   addEventListener('keyup', (e) => { keys[e.code] = false; });
   domElement.addEventListener('click', () => {
-    if (enabled && document.pointerLockElement !== domElement) {
+    if (!touchMode && enabled && document.pointerLockElement !== domElement) {
       const p = domElement.requestPointerLock();
       if (p && p.catch) p.catch(() => {});
     }
@@ -60,7 +62,19 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
   return {
     setEnabled(value) {
       enabled = value;
-      if (!value) for (const k in keys) keys[k] = false;
+      if (!value) {
+        for (const k in keys) keys[k] = false;
+        vMoveX = 0; vMoveY = 0; vSprint = false; vJumpQueued = false;
+      }
+    },
+    setTouchMode(v) { touchMode = !!v; },
+    setVirtualMove(mx, my) { vMoveX = mx; vMoveY = my; },
+    setVirtualSprint(v) { vSprint = !!v; },
+    triggerVirtualJump() { if (enabled) vJumpQueued = true; },
+    addLookDelta(dx, dy) {
+      if (!enabled) return;
+      yaw -= dx * 0.0045;
+      pitch = Math.max(-1.4, Math.min(1.4, pitch - dy * 0.0045));
     },
 
     getPosition() { return { x, z, feet }; },
@@ -84,20 +98,26 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
 
     update(dt) {
       if (enabled) {
-        const speed = (keys.ShiftLeft || keys.ShiftRight ? RUN : WALK) * dt;
-        const fwd = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
-        const side = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-        const len = Math.hypot(fwd, side) || 1;
-        const dx = ((-Math.sin(yaw) * fwd + Math.cos(yaw) * side) / len) * speed;
-        const dz = ((-Math.cos(yaw) * fwd - Math.sin(yaw) * side) / len) * speed;
+        const sprinting = !!(keys.ShiftLeft || keys.ShiftRight || vSprint);
+        const speed = (sprinting ? RUN : WALK) * dt;
+        const kbFwd = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
+        const kbSide = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+        const fwd = Math.max(-1, Math.min(1, kbFwd + vMoveY));
+        const side = Math.max(-1, Math.min(1, kbSide + vMoveX));
+        const mag = Math.hypot(fwd, side);
+        const scale = mag > 1 ? 1 / mag : 1;
+        const fMove = fwd * scale, sMove = side * scale;
+        const dx = (-Math.sin(yaw) * fMove + Math.cos(yaw) * sMove) * speed;
+        const dz = (-Math.cos(yaw) * fMove - Math.sin(yaw) * sMove) * speed;
 
         // Trọng lực, nhảy, đứng lên mặt giường/bàn
         const ground = groundAt(x, z, feet);
         const onGround = feet <= ground + 0.001;
-        if (onGround && keys.Space) {
+        if (onGround && (keys.Space || vJumpQueued)) {
           velY = JUMP;
           if (sounds.onJump) sounds.onJump();
         }
+        vJumpQueued = false;
         velY -= GRAVITY * dt;
         let nextFeet = feet + velY * dt;
         if (nextFeet <= ground) {
@@ -117,9 +137,9 @@ export function createPlayer(camera, domElement, { bounds, colliders = [], spawn
         z = Math.max(b.minZ + RADIUS, Math.min(b.maxZ - RADIUS, z));
 
         // Tiếng bước chân khi đang đi trên mặt đứng được
-        if ((fwd || side) && onGround && velY === 0) {
+        if ((Math.abs(fMove) > 0.08 || Math.abs(sMove) > 0.08) && onGround && velY === 0) {
           stepTimer += dt;
-          if (stepTimer >= (keys.ShiftLeft || keys.ShiftRight ? 0.3 : 0.45)) {
+          if (stepTimer >= (sprinting ? 0.3 : 0.45)) {
             stepTimer = 0;
             if (sounds.onStep) sounds.onStep();
           }

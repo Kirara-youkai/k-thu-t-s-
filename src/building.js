@@ -4,7 +4,7 @@
 // Tọa độ trong khuôn viên trường: x 9.4..21 (tây -> đông), z -56.4..9.6 (bắc -> nam), mỗi tầng cao 3.6 m.
 //   x 9.4..11.8   hành lang ngoài trời
 //   x 11.8..21    phòng học (bảng ở tường phía bắc), cầu thang ở hai đầu
-//   tầng 1: 10A1..10A7 (10A7 ở phía nam, gần cổng), tầng 2: 11A1..11A7, tầng 3: 12A1..12A7, tầng 4-5: phòng học 4xx, 5xx
+//   tầng 1: 10A1..10Ax (10Ax ở phía nam, gần cổng), tầng 2: 11A1..11Ax, tầng 3: 12A1..12Ax, tầng 4-5: phòng học 4xx, 5xx
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -229,7 +229,7 @@ export function createBuilding({ g, O, colliders }) {
   const boardGeo = new THREE.PlaneGeometry(3.7, 1.18), tvGeo = new THREE.PlaneGeometry(1.4, 0.79), posterGeo = new THREE.PlaneGeometry(0.8, 1.0), certGeo = new THREE.PlaneGeometry(0.42, 0.31);
   const signs = new Map(); // tên phòng -> texture biển cửa
 
-  const roomName = (L, r) => (L < 3 ? `${10 + L}A${r + 1}` : `P.${L + 1}0${r + 1}`);
+  const roomName = (L, r) => (L < 3 ? `${10 + L}A${r === 6 ? 'x' : r + 1}` : `P.${L + 1}0${r + 1}`);
   const drawSign = (st) => (c, w, h) => {
     const name = st.name, mine = st.mine;
     c.fillStyle = mine ? '#c62828' : '#1565c0'; c.fillRect(0, 0, w, h);
@@ -317,8 +317,8 @@ export function createBuilding({ g, O, colliders }) {
   // chữ số tầng trên cột hành lang tầng trệt (hướng dẫn)
   const rooms = [];
   return {
-    setPlayerGrade(grade) { // lớp của nhân vật chính (khối + A7): biển cửa tô đỏ
-      const mine = `${grade}A7`;
+    setPlayerGrade(grade) { // lớp của nhân vật chính (khối + Ax): biển cửa tô đỏ
+      const mine = `${grade}Ax`;
       signs.forEach((st) => { const m = st.name === mine; if (m !== st.mine) { st.mine = m; st.tex.userData.redraw(); } });
     },
     classAt(level, r) { return roomName(level, r); },
