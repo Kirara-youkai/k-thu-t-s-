@@ -1,0 +1,1048 @@
+
+
+
+
+
+
+
+# PROMPT XÂY DỰNG CỐT TRUYỆN HOÀN CHỈNH CHO GAME LIFE CHAPTERS
+
+## I. VAI TRÒ VÀ NHIỆM VỤ
+
+Bạn là một nhà biên kịch game chuyên nghiệp, có kinh nghiệm xây dựng cốt truyện tương tác, game mô phỏng đời sống học đường, game giáo dục và hệ thống nhiệm vụ phân nhánh.
+
+Hãy xây dựng một cốt truyện hoàn chỉnh, có chiều sâu, giàu cảm xúc và có tính tương tác cho trò chơi **LIFE CHAPTERS**.
+
+Đây là một trò chơi mang tính giáo dục, tuyên truyền về chủ đề **sử dụng trí tuệ nhân tạo (AI) một cách hợp lý, có trách nhiệm và có tư duy phản biện**.
+
+Cốt truyện phải kết hợp giữa:
+- Đời sống học đường.
+- Gia đình và các mối quan hệ bạn bè.
+- Học tập, kiểm tra và thi cử.
+- Công nghệ, máy tính và trí tuệ nhân tạo.
+- Những lựa chọn có ảnh hưởng đến tương lai nhân vật.
+- Các tình huống thực tế mà học sinh có thể gặp phải.
+- Những nhiệm vụ phụ và sự kiện bất ngờ.
+- Các kết thúc khác nhau tùy theo hành động của người chơi.
+
+**Yêu cầu quan trọng:** Không được biến game thành một bài giảng đạo đức khô khan. Người chơi phải cảm thấy mình đang trải nghiệm cuộc sống của một học sinh thực sự, được tự do lựa chọn, mắc sai lầm, chịu hậu quả và trưởng thành qua từng chương.
+
+---
+
+## II. THÔNG ĐIỆP CỐT LÕI
+
+Thông điệp trung tâm của game:
+
+“Điều đáng sợ không phải là AI ngày càng thông minh, mà là con người dần đánh mất khả năng suy nghĩ khi quá quen với việc để AI suy nghĩ thay mình.”
+
+Game không được xây dựng AI thành một nhân vật phản diện hay một công nghệ xấu xa.
+
+AI có thể:
+- Hỗ trợ học tập.
+- Giải thích kiến thức khó.
+- Gợi ý ý tưởng.
+- Giúp người dùng tiết kiệm thời gian.
+- Hỗ trợ sáng tạo và giải quyết vấn đề.
+
+Tuy nhiên, AI cũng có thể:
+- Đưa ra thông tin sai.
+- Tạo ra câu trả lời thiếu chính xác.
+- Khiến người dùng phụ thuộc nếu lạm dụng.
+- Làm giảm khả năng tự suy nghĩ nếu người dùng luôn sao chép đáp án.
+- Gây rủi ro khi người dùng chia sẻ dữ liệu cá nhân.
+- Tạo ra những nội dung không phù hợp nếu sử dụng thiếu trách nhiệm.
+
+Người chơi phải tự nhận ra rằng:
+
+**AI là công cụ hỗ trợ, không phải người thay thế hoàn toàn khả năng suy nghĩ, học tập và chịu trách nhiệm của con người.**
+
+Không ép người chơi phải tránh sử dụng AI. Thay vào đó, hãy để họ tự trải nghiệm sự khác biệt giữa việc sử dụng AI thông minh và việc phụ thuộc hoàn toàn vào AI.
+
+---
+
+## III. TỔNG QUAN GAME
+
+**Tên game:** LIFE CHAPTERS
+
+**Thể loại:** Story Simulator, Life Simulation, Educational Game, Branching Narrative.
+
+**Phong cách hình ảnh:** 3D bán chân thực.
+
+**Góc nhìn:** Third Person.
+
+**Hệ thống hội thoại:** Hybrid Dialogue, kết hợp hội thoại trực tiếp và hội thoại qua giao diện máy tính, điện thoại, ứng dụng.
+
+**Cấu trúc cốt truyện:** Branching Story – cốt truyện phân nhánh theo lựa chọn của người chơi.
+
+**Nhân vật chính:** Học sinh M. Người chơi có thể đặt tên cho nhân vật chính khi bắt đầu một hành trình mới.
+
+**Bối cảnh:** Trường học, lớp học, nhà riêng, khu vực sinh hoạt, máy tính cá nhân và môi trường trực tuyến.
+
+Cốt truyện cần có nhịp độ tự nhiên, không quá vội vàng. Những sự kiện nhỏ trong cuộc sống thường ngày phải có khả năng liên kết với các sự kiện lớn ở những chương sau.
+
+---
+
+## IV. NHÂN VẬT CHÍNH VÀ NHÂN VẬT PHỤ
+
+### 1. Nhân vật chính M
+
+M là một học sinh bình thường, đang trong quá trình học tập và trưởng thành.
+
+M không phải học sinh quá giỏi cũng không phải học sinh yếu kém. M có những điểm mạnh, điểm yếu, sở thích và những vấn đề riêng trong cuộc sống.
+
+M bắt đầu tiếp xúc và sử dụng AI nhiều hơn khi nhận ra công nghệ này có thể giúp mình hoàn thành bài tập nhanh chóng.
+
+Ban đầu, M chỉ muốn tiết kiệm thời gian. Nhưng qua nhiều sự kiện, M phải đối diện với câu hỏi:
+
+“Liệu mình đang sử dụng AI để học tốt hơn, hay đang để AI học và suy nghĩ thay mình?”
+
+Người chơi quyết định tính cách, hành động và con đường trưởng thành của M thông qua lựa chọn.
+
+### 2. Người mẹ
+
+Là người quan tâm đến việc học tập và cuộc sống của M.
+
+Mẹ có thể:
+- Hỏi han kết quả học tập.
+- Đưa ra lời khuyên.
+- Thưởng tiền khi M đạt thành tích tốt.
+- Lo lắng khi M sử dụng máy tính quá nhiều.
+- Nhận ra những thay đổi trong thái độ và cách học của M.
+
+Mối quan hệ giữa M và mẹ phải thay đổi tùy theo mức độ trung thực, trách nhiệm và những lựa chọn của người chơi.
+
+### 3. Người bạn thân
+
+Là người thường xuyên trò chuyện và đồng hành với M.
+
+Nhân vật này có thể:
+- Rủ M đi chơi.
+- Hỏi han việc học.
+- Nhờ M giúp đỡ bài tập.
+- Nhận xét về việc M sử dụng AI quá nhiều.
+- Cảm thấy M ngày càng ít giao tiếp hoặc không còn tự đưa ra ý kiến.
+
+Nhân vật này đóng vai trò giúp người chơi nhận ra tác động của AI đối với các mối quan hệ xã hội.
+
+### 4. Thầy T – Giáo viên Toán
+
+Là giáo viên có liên quan đến các sự kiện học tập và kiểm tra của M.
+
+Thầy có thể nhận ra khi M không hiểu kiến thức dù bài làm có kết quả tốt.
+
+Thông qua các cuộc hội thoại, thầy giúp M hiểu rằng việc có đáp án đúng không đồng nghĩa với việc bản thân đã nắm được kiến thức.
+
+### 5. Cô H – Giáo viên Ngữ văn
+
+Là nhân vật xuất hiện trong các tình huống liên quan đến bài tập làm văn, khả năng diễn đạt và tư duy cá nhân.
+
+Cô có thể đặt câu hỏi về nội dung bài văn của M, đặc biệt khi bài viết có dấu hiệu không giống cách diễn đạt thông thường của M.
+
+Cô không nên mặc định rằng sử dụng AI là sai. Thay vào đó, cô muốn biết M có thật sự hiểu và làm chủ nội dung bài viết hay không.
+
+### 6. Bạn cùng lớp N
+
+Là nhân vật có thể xuất hiện trong các sự kiện phụ và tình huống liên quan đến quyền riêng tư, hình ảnh cá nhân, sự tôn trọng và trách nhiệm trên môi trường mạng.
+
+N có thể nhờ M kiểm tra bài tập hoặc trở thành nhân vật liên quan đến sự kiện chỉnh sửa hình ảnh bằng AI.
+
+Không xây dựng N chỉ như một nhân vật để người chơi bắt nạt hoặc gây tổn thương. Hãy cho N có tính cách, cảm xúc và vai trò riêng trong câu chuyện.
+
+---
+
+## V. HỆ THỐNG CHỈ SỐ ẨN
+
+Game cần có hệ thống chỉ số ẩn để ghi nhận hành vi của người chơi.
+
+Không hiển thị trực tiếp toàn bộ giá trị chỉ số cho người chơi. Thay vào đó, thể hiện thông qua:
+- Lời thoại của NPC.
+- Biểu cảm nhân vật.
+- Những thay đổi trong sinh hoạt.
+- Khả năng giải quyết bài tập.
+- Phản ứng của bạn bè và gia đình.
+- Kết quả học tập.
+- Các sự kiện được mở khóa.
+
+Các chỉ số cần có:
+
+### 1. IQ – Tư duy độc lập
+
+Đại diện cho khả năng tự suy nghĩ, phân tích và giải quyết vấn đề của M.
+
+Tăng khi:
+- Tự giải quyết bài tập.
+- Chủ động suy nghĩ trước khi hỏi AI.
+- Biết kiểm tra và so sánh thông tin.
+- Biết đặt câu hỏi cho AI.
+- Có khả năng giải thích lại kiến thức bằng lời của mình.
+- Giúp người khác hiểu bài thay vì chỉ gửi đáp án.
+
+Giảm hoặc không tăng khi:
+- Sao chép đáp án mà không đọc.
+- Luôn để AI làm thay.
+- Không kiểm tra kết quả.
+- Không thể tự giải thích những gì mình đã nộp.
+
+### 2. AD – Mức độ phụ thuộc AI
+
+Đại diện cho mức độ M dựa dẫm vào AI.
+
+Tăng khi:
+- Yêu cầu AI làm toàn bộ bài tập.
+- Sao chép câu trả lời mà không kiểm tra.
+- Sử dụng AI cho mọi tình huống dù bản thân có thể tự giải quyết.
+- Không thể bắt đầu công việc nếu không có AI.
+
+Giảm hoặc được kiểm soát khi:
+- Tự suy nghĩ trước.
+- Chỉ sử dụng AI khi thực sự cần.
+- Biết đối chiếu thông tin.
+- Tự hoàn thiện câu trả lời.
+
+### 3. TR – Mức độ tin tưởng
+
+Đại diện cho sự tin tưởng của gia đình, bạn bè và giáo viên đối với M.
+
+Tăng khi:
+- Trung thực.
+- Giữ lời hứa.
+- Có trách nhiệm với hành động.
+- Biết nhận lỗi.
+- Quan tâm đến người khác.
+
+Giảm khi:
+- Nói dối.
+- Gian lận.
+- Lợi dụng người khác.
+- Làm tổn thương bạn bè.
+- Che giấu những hành động thiếu trách nhiệm.
+
+### 4. MONEY – Tiền
+
+Đại diện cho số tiền M sở hữu trong game.
+
+Tiền có thể đến từ:
+- Tiền thưởng của mẹ.
+- Tiền được thưởng khi hoàn thành một số nhiệm vụ.
+- Các sự kiện đặc biệt.
+- Những lựa chọn liên quan đến phần thưởng.
+
+Tiền được sử dụng cho các tính năng trong game, bao gồm giao diện nâng cấp gói AI Basic, Plus và Premium.
+
+Không được để tiền quyết định hoàn toàn khả năng đạt kết thúc tốt.
+
+### 5. SCORE – Kết quả học tập
+
+Đại diện cho thành tích học tập của M.
+
+Điểm số phải phản ánh kiến thức thực sự mà M đã tiếp thu, không đơn giản dựa vào việc sử dụng AI hay mua gói Premium.
+
+### 6. RISK – Rủi ro dữ liệu cá nhân
+
+Đại diện cho mức độ rủi ro khi M chia sẻ thông tin cá nhân hoặc dữ liệu riêng tư thiếu an toàn.
+
+Tăng khi:
+- Chia sẻ dữ liệu cá nhân không cần thiết.
+- Đưa thông tin riêng tư lên website không đáng tin cậy.
+- Chia sẻ hình ảnh hoặc tài liệu nhạy cảm thiếu cân nhắc.
+- Không kiểm tra nguồn gốc của nền tảng trực tuyến.
+
+Giảm hoặc được kiểm soát khi:
+- Biết kiểm tra website.
+- Chỉ cung cấp thông tin cần thiết.
+- Không chia sẻ mật khẩu và thông tin tài khoản.
+- Biết từ chối những yêu cầu đáng ngờ.
+
+Các chỉ số phải có mối liên hệ với nhau. Không được tạo ra những thay đổi vô lý chỉ để ép người chơi đạt một ending nhất định.
+
+---
+
+## VI. CẤU TRÚC CỐT TRUYỆN CHÍNH
+
+Cốt truyện chính gồm Prologue và 4 chương.
+
+### PROLOGUE – MỘT NĂM HỌC MỚI
+
+M bắt đầu một năm học mới.
+
+Giới thiệu cuộc sống thường ngày của M:
+- Thức dậy và chuẩn bị đi học.
+- Gặp gỡ bạn bè.
+- Làm quen với giáo viên.
+- Tham gia các tiết học.
+- Trở về nhà.
+- Sử dụng máy tính và điện thoại.
+- Trò chuyện với bạn bè qua Zalo.
+
+Giới thiệu các nhân vật quan trọng gồm mẹ, bạn thân, Thầy T, Cô H và bạn cùng lớp N.
+
+Ở giai đoạn này, người chơi cần cảm nhận được cuộc sống bình thường của M trước khi những vấn đề liên quan đến AI xuất hiện.
+
+Sau một số hoạt động học tập, M bắt đầu biết đến một công cụ AI có thể hỗ trợ giải đáp câu hỏi và làm bài tập.
+
+Đây là điểm khởi đầu cho toàn bộ câu chuyện.
+
+### CHAPTER 1 – BÀI TẬP
+
+M nhận được một bài tập cần hoàn thành.
+
+Người chơi có ba hướng lựa chọn:
+
+**Lựa chọn 1 – Tự làm bài**
+- M tự đọc đề.
+- Tìm hiểu kiến thức.
+- Suy nghĩ và hoàn thành bài tập.
+- Có thể mất nhiều thời gian hơn nhưng giúp M hiểu nội dung.
+
+**Lựa chọn 2 – Sử dụng AI hỗ trợ**
+- M đưa câu hỏi cho AI.
+- AI gợi ý cách giải thích hoặc hướng làm.
+- M đọc, kiểm tra và tự hoàn thiện câu trả lời.
+
+**Lựa chọn 3 – Để AI làm toàn bộ**
+- M yêu cầu AI giải quyết bài tập.
+- Sao chép kết quả mà không tìm hiểu.
+- Hoàn thành nhanh nhưng có nguy cơ không hiểu nội dung.
+
+Hãy để các lựa chọn này ảnh hưởng đến những sự kiện sau đó.
+
+#### Nhánh học tập
+
+M bắt đầu đối diện với các vấn đề:
+- Giáo viên hỏi lại kiến thức.
+- Bạn bè nhờ giải thích bài.
+- M phải tự làm một bài tương tự.
+- M nhận ra mình có thật sự hiểu bài hay không.
+
+#### Nhánh tài chính
+
+Xuất hiện hai tình huống:
+
+**Sự kiện mẹ thưởng tiền**
+
+Mẹ đưa ra lời hứa thưởng 50.000 đồng nếu M đạt điểm tốt.
+
+Người chơi có thể:
+- Chấp nhận và tự học để đạt mục tiêu.
+- Chấp nhận nhưng dự định dùng AI làm thay.
+- Từ chối phần thưởng và học theo khả năng của mình.
+
+**Sự kiện bạn thân đề nghị 500.000 đồng**
+
+Một người bạn đề nghị trả 500.000 đồng để M sử dụng AI chỉnh sửa hình ảnh mang tính chế giễu bạn cùng lớp N.
+
+Người chơi có thể:
+- Từ chối vì nhận thấy hành động này có thể làm tổn thương người khác.
+- Đồng ý nhưng sau đó nhận ra hậu quả và tìm cách chịu trách nhiệm.
+- Đồng ý vì tiền mà không quan tâm đến cảm xúc của N.
+
+Sự kiện này phải thể hiện vấn đề đạo đức khi sử dụng AI tạo và chỉnh sửa hình ảnh.
+
+Nếu người chơi lựa chọn thiếu trách nhiệm, hậu quả có thể ảnh hưởng đến mối quan hệ, sự tin tưởng và các sự kiện liên quan đến dữ liệu cá nhân.
+
+Không xây dựng sự kiện theo hướng hướng dẫn tạo nội dung gây hại hoặc xâm phạm quyền riêng tư.
+
+---
+
+### CHAPTER 2 – PREMIUM
+
+M bắt đầu nhận thấy AI có những tính năng nâng cao và được giới thiệu về các gói sử dụng:
+
+- Basic.
+- Plus.
+- Premium.
+
+Người chơi có thể tương tác với giao diện nâng cấp AI.
+
+Việc mua Premium có thể giúp trải nghiệm thuận tiện hơn trong phạm vi tính năng của game, nhưng không được xem là điều kiện bắt buộc để đạt kết thúc tốt.
+
+Nội dung chương này tập trung vào sự khác biệt giữa:
+- Có công cụ tốt hơn.
+- Biết sử dụng công cụ đúng cách.
+- Phụ thuộc hoàn toàn vào công cụ.
+
+M có thể nhận được những câu trả lời nhanh chóng nhưng đôi khi quá dài, phức tạp hoặc không chính xác.
+
+Người chơi cần quyết định:
+- Tự kiểm tra kết quả.
+- Yêu cầu AI giải thích lại.
+- So sánh với tài liệu học tập.
+- Tin tưởng hoàn toàn vào câu trả lời của AI.
+
+#### Sự kiện dữ liệu cá nhân
+
+M gặp một tình huống liên quan đến việc chia sẻ dữ liệu cá nhân hoặc hình ảnh trên môi trường trực tuyến.
+
+Người chơi phải cân nhắc giữa sự tiện lợi và an toàn.
+
+Nếu M chia sẻ thông tin thiếu thận trọng, RISK tăng và có thể mở ra nhánh sự kiện về việc thông tin bị lợi dụng.
+
+Hậu quả có thể liên quan đến gia đình, đặc biệt là mẹ của M.
+
+Nếu người chơi biết bảo vệ dữ liệu, từ chối yêu cầu đáng ngờ và kiểm tra nền tảng, có thể tránh được nhánh hậu quả nghiêm trọng.
+
+---
+
+### CHAPTER 3 – HỆ QUẢ
+
+Đây là chương tập trung vào những hậu quả tích lũy từ các lựa chọn trước đó.
+
+Không được chỉ kể lại những gì người chơi đã làm. Hãy thể hiện hậu quả thông qua các tình huống cụ thể.
+
+Ví dụ:
+
+- M được giáo viên hỏi lại nội dung bài tập nhưng không thể giải thích.
+- Bạn thân nhận ra M ngày càng ít tự đưa ra ý kiến.
+- Mẹ nhận thấy M dành quá nhiều thời gian trước máy tính.
+- M gặp khó khăn khi phải hoàn thành công việc mà không có AI.
+- AI đưa ra một thông tin sai và M phải quyết định có kiểm tra hay không.
+- M nhận ra việc hoàn thành bài tập nhanh không đồng nghĩa với việc học được kiến thức.
+
+#### Các sự kiện nhân vật phụ
+
+**Sự kiện 1 – Cô H và bài văn**
+
+Cô H hỏi M có thật sự hiểu nội dung bài văn đã nộp hay không.
+
+Lựa chọn:
+1. Thành thật nói rằng mình có sử dụng AI hỗ trợ.
+2. Khẳng định toàn bộ bài văn do mình tự viết.
+3. Tìm cách né tránh câu hỏi bằng một câu trả lời không trung thực.
+
+Hậu quả:
+- Trung thực giúp tăng TR và có thể mở ra hướng dẫn học tập từ giáo viên.
+- Nói dối có thể làm giảm niềm tin nếu bị phát hiện.
+- Không thể giải thích nội dung bài văn sẽ ảnh hưởng đến các sự kiện học tập tiếp theo.
+
+**Sự kiện 2 – Người bạn thân**
+
+Bạn thân nhận xét rằng M sử dụng AI nhiều đến mức đôi khi ngay cả những cuộc trò chuyện cũng giống như đang nói chuyện với AI.
+
+Lựa chọn:
+1. Xin lỗi và dành thời gian trò chuyện trực tiếp.
+2. Giải thích rằng AI giúp M tiết kiệm thời gian.
+3. Bỏ qua lời nói của bạn.
+
+Hậu quả:
+- Quan tâm đến bạn giúp cải thiện mối quan hệ.
+- Giải thích hợp lý có thể giúp bạn hiểu một phần.
+- Thờ ơ có thể khiến bạn ít chia sẻ với M hơn và khóa một số sự kiện hỗ trợ.
+
+**Sự kiện 3 – Mẹ và thời gian sử dụng máy tính**
+
+Mẹ hỏi vì sao M dành quá nhiều thời gian trước máy tính.
+
+Lựa chọn:
+1. Thành thật chia sẻ về việc mình đang sử dụng AI quá nhiều.
+2. Nói rằng mọi thứ vẫn bình thường.
+3. Khó chịu và phản ứng gay gắt với mẹ.
+
+Hậu quả:
+- Thành thật giúp cải thiện TR.
+- Che giấu có thể khiến vấn đề tiếp tục.
+- Phản ứng thiếu tôn trọng có thể ảnh hưởng đến mối quan hệ gia đình và nhánh ending liên quan.
+
+**Sự kiện 4 – Bạn cùng lớp N nhờ kiểm tra bài**
+
+N nhờ M kiểm tra bài tập.
+
+Lựa chọn:
+1. Tự đọc, kiểm tra và giải thích cho N.
+2. Sử dụng AI để kiểm tra, sau đó tự đối chiếu và giải thích.
+3. Đưa toàn bộ bài cho AI và gửi lại kết quả mà không xem xét.
+
+Hậu quả:
+- Lựa chọn 1 và 2 có thể giúp M củng cố kiến thức.
+- Lựa chọn 3 thể hiện sự phụ thuộc và không giúp M phát triển khả năng giải thích.
+
+---
+
+### CHAPTER 4 – THI CUỐI HỌC KỲ
+
+Đây là chương kiểm tra toàn bộ quá trình học tập và trưởng thành của M.
+
+Những gì người chơi đã lựa chọn trong các chương trước phải được thể hiện ở chương này.
+
+Ví dụ:
+- Người chơi tự học và sử dụng AI hợp lý có thể tự giải quyết bài thi.
+- Người chơi thường xuyên sao chép đáp án có thể gặp khó khăn khi phải tự làm.
+- Người chơi biết kiểm tra thông tin có thể nhận ra câu trả lời sai.
+- Người chơi trung thực có thể nhận được sự tin tưởng từ gia đình và giáo viên.
+
+Kết quả thi phải phản ánh quá trình học tập thực tế, không được tự động cộng điểm chỉ vì M đã mua Premium.
+
+Sau kỳ thi:
+- Có cảnh công bố kết quả.
+- Có hội thoại với mẹ.
+- Có hội thoại với bạn thân.
+- Có phản ứng của giáo viên.
+- Có những đoạn hồi tưởng về lựa chọn trước đó.
+- Kích hoạt ending phù hợp.
+
+---
+
+## VII. HAI SỰ KIỆN BỔ SUNG BẮT BUỘC
+
+### 1. SỰ KIỆN ĐI HỌC TRỄ – MỘT BUỔI SÁNG KHÔNG NHƯ DỰ ĐỊNH
+
+Sự kiện này phải được thêm vào tuyến truyện chính hoặc tuyến nhiệm vụ phụ trong năm học.
+
+Bối cảnh:
+
+Một buổi sáng, M thức dậy muộn và có nguy cơ đi học trễ.
+
+Nguyên nhân có thể liên quan đến:
+- Tối hôm trước sử dụng máy tính quá lâu.
+- Mải trò chuyện qua Zalo.
+- Dành quá nhiều thời gian với AI.
+- Không chuẩn bị đồ dùng học tập từ trước.
+- Không quản lý thời gian hợp lý.
+
+Người chơi phải lựa chọn cách xử lý.
+
+**Lựa chọn 1 – Nhanh chóng chuẩn bị và đến trường**
+
+M chủ động xử lý tình huống, không tiếp tục trì hoãn.
+
+**Lựa chọn 2 – Sử dụng AI hỗ trợ lập kế hoạch**
+
+M có thể nhờ AI gợi ý cách sắp xếp thời gian, nhưng vẫn phải tự quyết định và chịu trách nhiệm.
+
+**Lựa chọn 3 – Tiếp tục trì hoãn**
+
+M không chủ động giải quyết vấn đề và có thể đến trường muộn hơn.
+
+Khi đến trường, nếu M đi học trễ, cần có một cuộc hội thoại với giáo viên.
+
+Người chơi có thể:
+1. Thành thật nhận lỗi và xin phép vào lớp.
+2. Nói dối để tránh bị nhắc nhở.
+3. Đổ lỗi cho hoàn cảnh hoặc người khác.
+
+Hậu quả:
+- Trung thực giúp duy trì sự tin tưởng.
+- Nói dối có thể làm giảm TR.
+- Thiếu trách nhiệm có thể ảnh hưởng đến nhiệm vụ trong ngày.
+- Quản lý thời gian tốt có thể mở ra những tình huống tích cực sau này.
+
+Không được biến một lần đi học trễ thành một hình phạt quá nặng. Đây phải là một tình huống đời thường giúp người chơi học cách chịu trách nhiệm.
+
+### 2. SỰ KIỆN ĐĂNG KÝ CHƯƠNG TRÌNH “AI LÀ TRIỆU PHÚ” QUA WEBSITE
+
+Đây là một sự kiện ngoại khóa quan trọng, kết hợp giữa học tập, kiến thức và sử dụng AI có trách nhiệm.
+
+**Bối cảnh:**
+
+Trong lúc sử dụng máy tính hoặc điện thoại, M nhìn thấy thông tin về chương trình:
+
+“AI LÀ TRIỆU PHÚ – THỬ THÁCH KIẾN THỨC VÀ TƯ DUY”.
+
+Đây là một chương trình thi kiến thức dành cho học sinh, được giới thiệu thông qua website.
+
+M có thể tìm hiểu và đăng ký tham gia.
+
+**Giai đoạn 1 – Tìm hiểu chương trình**
+
+Website hiển thị:
+- Giới thiệu chương trình.
+- Mục đích tổ chức.
+- Thể lệ tham gia.
+- Thời gian đăng ký.
+- Thời gian diễn ra.
+- Hình thức thi.
+- Các lĩnh vực kiến thức.
+- Thông tin cần thiết để đăng ký.
+
+Người chơi có thể:
+1. Đăng ký ngay.
+2. Đọc kỹ thông tin và kiểm tra tính đáng tin cậy của website trước khi đăng ký.
+3. Bỏ qua chương trình.
+
+Hãy nhấn mạnh rằng M cần kiểm tra website và chỉ cung cấp thông tin cần thiết. Không được yêu cầu cung cấp mật khẩu, thông tin tài khoản hoặc dữ liệu riêng tư không liên quan.
+
+**Giai đoạn 2 – Xác nhận đăng ký**
+
+Nếu đăng ký thành công, M nhận được thông báo xác nhận trên website hoặc qua ứng dụng liên lạc trong game.
+
+Sau đó, chương trình được thêm vào danh sách nhiệm vụ.
+
+**Giai đoạn 3 – Chuẩn bị trước cuộc thi**
+
+Người chơi có thể lựa chọn:
+
+1. Tự ôn tập kiến thức.
+2. Nhờ AI tạo câu hỏi luyện tập, sau đó tự giải và kiểm tra đáp án.
+3. Yêu cầu AI dự đoán câu trả lời rồi học thuộc mà không hiểu nội dung.
+
+Các lựa chọn ảnh hưởng đến IQ và AD.
+
+**Giai đoạn 4 – Cuộc thi AI là triệu phú**
+
+Chương trình có thể sử dụng hình thức câu hỏi trắc nghiệm với độ khó tăng dần.
+
+Các lĩnh vực:
+- Toán học.
+- Ngữ văn.
+- Khoa học.
+- Lịch sử.
+- Địa lý.
+- Tin học.
+- Kiến thức đời sống.
+- Kiến thức về AI và an toàn dữ liệu.
+
+Có thể sử dụng các quyền trợ giúp theo phong cách chương trình kiến thức, chẳng hạn:
+- 50:50.
+- Hỏi ý kiến người thân.
+- Tham khảo ý kiến khán giả.
+
+Các quyền trợ giúp chỉ được đưa vào nếu phù hợp với gameplay và hệ thống hiện có.
+
+Trong quá trình thi, người chơi cần lựa chọn cách xử lý câu hỏi:
+- Tự suy nghĩ và trả lời.
+- Tham khảo AI rồi tự kiểm chứng.
+- Phụ thuộc hoàn toàn vào câu trả lời của AI.
+
+AI có thể đưa ra đáp án sai hoặc thiếu chính xác. Người chơi phải tự chịu trách nhiệm với quyết định cuối cùng.
+
+**Giai đoạn 5 – Kết quả cuộc thi**
+
+Tùy theo kiến thức và cách chuẩn bị, M có thể:
+- Đạt kết quả xuất sắc.
+- Đạt kết quả khá.
+- Đạt kết quả trung bình.
+- Không đạt kỳ vọng.
+
+Sự kiện này có thể ảnh hưởng đến IQ, AD, SCORE và TR nếu phù hợp với nội dung.
+
+Đây là nhiệm vụ phụ quan trọng, không được dùng làm điều kiện bắt buộc duy nhất để đạt Good Ending hoặc Secret Ending.
+
+---
+
+## VIII. HỆ THỐNG 12 ENDING
+
+Game phải có tổng cộng 12 kết thúc:
+
+- 5 Bad Ending.
+- 3 Good Ending.
+- 2 Neutral Ending.
+- 2 Secret Ending.
+
+Các ending cần có điều kiện rõ ràng, có liên hệ với lựa chọn trước đó và không được xuất hiện ngẫu nhiên vô lý.
+
+### A. BAD ENDING
+
+**BAD ENDING 01 – CÁI GIÁ CỦA 500.000 ĐỒNG**
+
+Điều kiện gợi ý:
+- M đồng ý với lời đề nghị 500.000 đồng.
+- Có hành động thiếu trách nhiệm liên quan đến dữ liệu cá nhân hoặc hình ảnh.
+- Không xử lý rủi ro và không có hành động khắc phục phù hợp.
+
+Nội dung:
+M nhận được khoản tiền tưởng như dễ dàng nhưng những lựa chọn thiếu thận trọng khiến thông tin riêng tư bị lợi dụng. Sự việc gây ảnh hưởng đến gia đình, đặc biệt là mẹ của M.
+
+M nhận ra rằng một khoản tiền trước mắt không đáng để đánh đổi sự an toàn và niềm tin của gia đình.
+
+**BAD ENDING 02 – CHIẾC VỎ THÀNH TÍCH**
+
+Điều kiện:
+- AD cao.
+- IQ thấp.
+- Điểm trung bình cuối kỳ dưới 5.
+
+Nội dung:
+M từng có những bài làm rất tốt nhờ AI nhưng lại không thể tự giải quyết những câu hỏi trong kỳ thi. Thành tích trước đó không phản ánh năng lực thực sự.
+
+**BAD ENDING 03 – NGƯỜI BẠN KHÔNG ĐÁNG TIN**
+
+Điều kiện:
+- TR thấp.
+- M thường xuyên sao chép đáp án hoặc giúp đỡ thiếu trung thực.
+- M thất hứa hoặc nói dối nhiều lần.
+
+Nội dung:
+Bạn bè và những người xung quanh dần mất niềm tin vào M. M nhận ra rằng kiến thức không phải thứ duy nhất cần được xây dựng; các mối quan hệ cũng cần sự chân thành.
+
+**BAD ENDING 04 – TIN TƯỞNG TUYỆT ĐỐI**
+
+Điều kiện:
+- M tin tưởng AI mà không kiểm tra.
+- Không xác minh thông tin quan trọng.
+- Kết quả thi thấp do sử dụng thông tin sai.
+
+Nội dung:
+M nhận được một câu trả lời có vẻ rất thuyết phục nhưng không nhận ra những sai sót trong đó. Vì không kiểm chứng, M phải chịu hậu quả trong học tập.
+
+**BAD ENDING 05 – BẢN SAO CỦA AI**
+
+Điều kiện:
+- AD rất cao.
+- IQ rất thấp.
+- M thường xuyên để AI thực hiện thay mọi công việc.
+- Không có sự chủ động trong các nhiệm vụ quan trọng.
+
+Nội dung:
+M dần không thể tự bắt đầu một bài viết hoặc tự đưa ra ý tưởng. Khi không có AI hỗ trợ, M cảm thấy lúng túng và thiếu tự tin.
+
+Kết thúc này nhấn mạnh việc đánh mất khả năng tư duy độc lập do phụ thuộc quá mức.
+
+### B. GOOD ENDING
+
+**GOOD ENDING 01 – THÀNH QUẢ XỨNG ĐÁNG**
+
+Điều kiện:
+- Điểm trung bình từ 7 trở lên.
+- Sử dụng AI hợp lý.
+- Có khả năng tự giải quyết bài tập.
+- Biết kiểm tra thông tin.
+
+Nội dung:
+M đạt được kết quả xứng đáng với quá trình cố gắng của mình. AI đã hỗ trợ M nhưng thành quả cuối cùng vẫn đến từ sự chủ động và nỗ lực của bản thân.
+
+**GOOD ENDING 02 – NGƯỜI TRUYỀN CẢM HỨNG**
+
+Điều kiện:
+- IQ cao.
+- TR cao.
+- M biết giúp đỡ bạn bè.
+- Sử dụng AI có trách nhiệm.
+- Không phụ thuộc vào AI.
+
+Nội dung:
+M không chỉ cải thiện khả năng học tập mà còn giúp bạn bè hiểu cách sử dụng AI đúng đắn. M trở thành người truyền cảm hứng trong lớp.
+
+**GOOD ENDING 03 – NIỀM TIN GIA ĐÌNH**
+
+Điều kiện:
+- Điểm trung bình từ 6 trở lên.
+- TR với gia đình cao.
+- M trung thực với mẹ.
+- Biết bảo vệ thông tin cá nhân.
+- Không lựa chọn các hành động thiếu trách nhiệm liên quan đến khoản tiền 500.000 đồng.
+
+Nội dung:
+M có thể không phải học sinh xuất sắc nhất nhưng đã trưởng thành hơn, biết chịu trách nhiệm và xây dựng lại niềm tin với gia đình.
+
+### C. NEUTRAL ENDING
+
+**NEUTRAL ENDING 01 – VỪA ĐỦ ĐỂ BƯỚC TIẾP**
+
+Điều kiện:
+- Điểm trung bình từ 6 đến dưới 7.
+- IQ ở mức trung bình.
+- Có sử dụng AI nhưng chưa thực sự tối ưu.
+
+Nội dung:
+M đạt kết quả vừa đủ. M nhận ra mình vẫn còn nhiều điều cần cải thiện và chưa thật sự làm chủ cách học của bản thân.
+
+**NEUTRAL ENDING 02 – CÁI GIÁ CỦA SỰ VỘI VÀNG**
+
+Điều kiện:
+- M đã mua Premium.
+- Thường xuyên yêu cầu AI làm thay.
+- Quản lý thời gian chưa tốt.
+- Điểm trung bình từ 5 đến dưới 6.
+
+Nội dung:
+M từng nghĩ rằng một công cụ tốt hơn sẽ giúp mình giải quyết mọi vấn đề. Tuy nhiên, việc sở hữu công cụ cao cấp không đồng nghĩa với việc biết sử dụng nó hiệu quả.
+
+M nhận ra rằng vấn đề không nằm ở gói dịch vụ mà nằm ở cách mình học tập và quản lý thời gian.
+
+### D. SECRET ENDING
+
+**SECRET ENDING 01 – KHÔNG CẦN CHIẾC PHAO**
+
+Điều kiện:
+- M tự làm các bài tập mà không sử dụng AI để làm thay.
+- Điểm trung bình từ 8 trở lên.
+- Không bỏ dở các nhiệm vụ học tập quan trọng.
+- Có IQ cao.
+
+Nội dung:
+M chứng minh rằng bản thân có thể đạt thành tích tốt bằng năng lực và sự cố gắng của chính mình.
+
+Đây là kết thúc dành cho người chơi kiên trì phát triển khả năng tự học.
+
+**SECRET ENDING 02 – NGƯỜI LÀM CHỦ TƯƠNG LAI**
+
+Điều kiện:
+- IQ cao.
+- AD thấp hoặc được kiểm soát tốt.
+- TR cao.
+- SCORE từ 8 trở lên.
+- Biết bảo vệ dữ liệu cá nhân.
+- Sử dụng AI có trách nhiệm.
+- Có đóng góp tích cực cho hoạt động hoặc dự án AI trong trường.
+
+Nội dung:
+M không né tránh AI cũng không phụ thuộc vào AI. M biết tận dụng công nghệ, kiểm tra thông tin và tự chịu trách nhiệm với quyết định của mình.
+
+M trở thành một trong những học sinh tiêu biểu trong dự án ứng dụng AI có trách nhiệm tại trường.
+
+### Quy tắc xử lý ending
+
+- Nếu người chơi đủ điều kiện nhiều ending, cần có thứ tự ưu tiên rõ ràng.
+- Các hậu quả nghiêm trọng liên quan đến quyền riêng tư và dữ liệu cá nhân phải được xét trước khi xét các ending thông thường.
+- Không được để việc mua Premium tự động quyết định ending.
+- Người chơi không mua Premium vẫn có thể đạt Good Ending và Secret Ending.
+- Các ending phải phản ánh toàn bộ hành trình, không chỉ một lựa chọn cuối cùng.
+- Cần có phần tổng kết hành trình, nhắc lại những quyết định quan trọng và cho thấy M đã thay đổi như thế nào.
+
+---
+
+## IX. HỆ THỐNG NHIỆM VỤ VÀ SỰ KIỆN PHỤ
+
+Bên cạnh cốt truyện chính, cần có hệ thống nhiệm vụ phụ giúp thế giới game sống động hơn.
+
+Các nhiệm vụ có thể bao gồm:
+
+1. Hoàn thành bài tập được giao.
+2. Giúp bạn thân giải quyết một vấn đề học tập.
+3. Trò chuyện với mẹ về kết quả học tập.
+4. Giúp N kiểm tra bài.
+5. Tham gia sự kiện đi học trễ.
+6. Đăng ký và tham gia chương trình AI là triệu phú.
+7. Tìm hiểu cách kiểm tra thông tin do AI cung cấp.
+8. Kiểm tra tính an toàn của một website.
+9. Sắp xếp thời gian học tập.
+10. Hoàn thành kỳ thi cuối học kỳ.
+
+Mỗi nhiệm vụ cần có:
+- Tên nhiệm vụ.
+- Mô tả ngắn.
+- Nhân vật liên quan.
+- Địa điểm.
+- Điều kiện kích hoạt.
+- Các bước thực hiện.
+- Lựa chọn của người chơi.
+- Hậu quả.
+- Phần thưởng nếu có.
+- Điều kiện hoàn thành.
+- Điều kiện mở khóa nhiệm vụ tiếp theo.
+
+Các nhiệm vụ phụ có thể bị khóa hoặc thay đổi tùy theo lựa chọn trước đó.
+
+Không được để mọi nhiệm vụ đều chỉ có một cách giải quyết.
+
+---
+
+## X. HỆ THỐNG MÁY TÍNH ẢO VÀ ỨNG DỤNG
+
+Game có một khu vực máy tính ảo mà M có thể sử dụng trong quá trình chơi.
+
+Các ứng dụng có thể xuất hiện:
+
+- Zalo: trò chuyện với bạn bè và nhận thông báo.
+- ChatGPT: sử dụng AI trong học tập và các tình huống khác.
+- This PC: quản lý tài liệu và dữ liệu.
+- Files: xem các tệp liên quan đến nhiệm vụ.
+- Website: truy cập các trang thông tin và sự kiện.
+- AI là triệu phú: tham gia chương trình thi kiến thức nếu được mở khóa.
+- Các ứng dụng khác phù hợp với nội dung game.
+
+Các ứng dụng không chỉ là giao diện trang trí. Chúng phải có vai trò trong cốt truyện.
+
+Ví dụ:
+- Zalo có thể nhận tin nhắn từ bạn thân.
+- ChatGPT có thể xuất hiện trong các nhiệm vụ học tập.
+- Website có thể dùng để đăng ký chương trình AI là triệu phú.
+- Files có thể lưu tài liệu học tập hoặc thông báo.
+- This PC có thể liên quan đến việc quản lý dữ liệu cá nhân.
+
+Không tự ý khẳng định những tính năng chưa tồn tại trong project đã được triển khai.
+
+Nếu một tính năng cần thiết cho cốt truyện nhưng project chưa có, hãy đánh dấu rõ:
+
+[TÍNH NĂNG CẦN BỔ SUNG – CHƯA CÓ TRONG PROJECT]
+
+Sau đó mô tả chức năng cần thiết ở mức thiết kế, không viết code.
+
+---
+
+## XI. CÁCH VIẾT HỘI THOẠI VÀ LỰA CHỌN
+
+Hội thoại phải tự nhiên, giống cách học sinh và giáo viên giao tiếp trong đời sống.
+
+Không viết lời thoại quá máy móc hoặc mang tính giáo huấn.
+
+Mỗi sự kiện quan trọng cần có:
+- Mô tả bối cảnh.
+- Biểu cảm nhân vật.
+- Lời thoại của NPC.
+- Lời thoại hoặc suy nghĩ của M.
+- Các lựa chọn của người chơi.
+- Phản ứng ngay sau lựa chọn.
+- Hậu quả tức thời.
+- Hậu quả có thể xuất hiện ở chương sau.
+
+Ví dụ cách trình bày:
+
+**Tên sự kiện:** Một bài tập không quá khó
+
+**Bối cảnh:** M đang ngồi trước máy tính và nhận được bài tập mới.
+
+**NPC:** Bạn thân.
+
+**Hội thoại:**
+
+Bạn thân: “Bài này cậu làm tới đâu rồi?”
+
+M: “Tớ mới đọc đề thôi, chưa biết bắt đầu từ đâu.”
+
+Bạn thân: “Thế cậu định tự làm hay nhờ AI?”
+
+**Lựa chọn:**
+
+1. “Tớ thử tự giải trước đã.”
+2. “Tớ sẽ nhờ AI gợi ý cách làm.”
+3. “Để AI giải hết cho nhanh.”
+
+**Phản ứng và hậu quả:**
+
+Mỗi lựa chọn phải dẫn đến phản ứng phù hợp, không chỉ thay đổi một dòng chỉ số.
+
+Đặc biệt, cần có những hậu quả trì hoãn. Một lựa chọn ở Chương 1 có thể ảnh hưởng đến hội thoại hoặc kỳ thi ở Chương 4.
+
+---
+
+## XII. NGUYÊN TẮC THIẾT KẾ CỐT TRUYỆN
+
+1. Không biến AI thành phản diện.
+2. Không bắt người chơi phải tránh sử dụng AI.
+3. Không đánh đồng việc sử dụng AI với gian lận.
+4. Phải phân biệt giữa sử dụng AI để hỗ trợ và sử dụng AI để làm thay.
+5. Các lựa chọn phải có ưu điểm và nhược điểm hợp lý.
+6. Không phải lựa chọn tốt nào cũng mang lại phần thưởng ngay lập tức.
+7. Không phải lựa chọn sai nào cũng lập tức dẫn đến Bad Ending.
+8. Cho người chơi cơ hội nhận ra sai lầm và khắc phục.
+9. Các nhân vật phải có cá tính, mục tiêu và cảm xúc riêng.
+10. Những sự kiện học đường phải gần gũi với học sinh.
+11. Các nhánh cốt truyện cần liên kết với nhau.
+12. Không để các chỉ số ẩn quyết định mọi thứ một cách máy móc.
+13. Không để việc mua gói AI cao cấp trở thành điều kiện bắt buộc để tiến triển.
+14. Những sự kiện về quyền riêng tư phải truyền tải bài học về bảo vệ dữ liệu.
+15. Các kết thúc phải khác biệt cả về nội dung lẫn cảm xúc.
+16. Tránh lặp lại cùng một thông điệp trong quá nhiều đoạn hội thoại.
+17. Phải có những khoảnh khắc vui vẻ, hài hước, bất ngờ và đời thường để cân bằng các tình huống nghiêm túc.
+18. Không để game trở thành một chuỗi câu hỏi đạo đức liên tục. Hãy kết hợp khám phá, tương tác, nhiệm vụ và hội thoại.
+
+---
+
+## XIII. YÊU CẦU VỀ NHỊP ĐỘ VÀ CẢM XÚC
+
+Cốt truyện cần có sự phát triển cảm xúc rõ ràng:
+
+**Giai đoạn đầu:** Bình thường, nhẹ nhàng, vui vẻ, giới thiệu cuộc sống học đường và các nhân vật.
+
+**Giai đoạn giữa:** Bắt đầu xuất hiện những lựa chọn khó khăn, cám dỗ, hiểu lầm và hậu quả từ việc sử dụng AI.
+
+**Giai đoạn cao trào:** Các lựa chọn trước đó bắt đầu ảnh hưởng rõ rệt đến cuộc sống của M. Những mâu thuẫn trong học tập, gia đình và tình bạn được đẩy lên.
+
+**Giai đoạn cuối:** M phải tự đối diện với kết quả của hành trình. Người chơi nhìn thấy sự khác biệt giữa M ở đầu game và M ở cuối game.
+
+Không được giải quyết mọi mâu thuẫn chỉ bằng một bài diễn thuyết hoặc một cuộc hội thoại dài.
+
+Hãy dùng hành động, biểu cảm, sự kiện và lựa chọn để thể hiện sự trưởng thành.
+
+---
+
+## XIV. YÊU CẦU ĐẦU RA
+
+Hãy viết ra một tài liệu cốt truyện hoàn chỉnh theo thứ tự sau:
+
+### PHẦN 1 – TỔNG QUAN
+- Giới thiệu game.
+- Thông điệp.
+- Bối cảnh.
+- Nhân vật.
+- Hệ thống chỉ số.
+
+### PHẦN 2 – BẢN ĐỒ PHÂN NHÁNH TỔNG THỂ
+- Sơ đồ Prologue và 4 chương.
+- Các nhánh chính.
+- Các nhánh phụ.
+- Những lựa chọn có ảnh hưởng lâu dài.
+- Những điều kiện mở khóa sự kiện.
+
+### PHẦN 3 – KỊCH BẢN CHI TIẾT
+Với từng chương, hãy viết:
+- Bối cảnh.
+- Diễn biến.
+- Các sự kiện.
+- Hội thoại.
+- Lựa chọn.
+- Phản ứng.
+- Hậu quả.
+- Điều kiện chuyển chương.
+
+### PHẦN 4 – HỆ THỐNG SỰ KIỆN PHỤ
+Bao gồm sự kiện đi học trễ, AI là triệu phú, các sự kiện với mẹ, bạn thân, Cô H, Thầy T và N.
+
+### PHẦN 5 – HỆ THỐNG NHIỆM VỤ
+- Nhiệm vụ chính.
+- Nhiệm vụ phụ.
+- Nhiệm vụ ẩn.
+- Điều kiện mở khóa.
+- Phần thưởng.
+- Liên kết giữa các nhiệm vụ.
+
+### PHẦN 6 – HỆ THỐNG 12 ENDING
+Viết chi tiết từng ending, bao gồm:
+- Tên.
+- Loại ending.
+- Điều kiện.
+- Những lựa chọn dẫn đến ending.
+- Diễn biến kết thúc.
+- Hội thoại cuối.
+- Thông điệp.
+- Hình ảnh hoặc cảnh kết thúc đề xuất.
+
+### PHẦN 7 – BẢNG LIÊN KẾT LỰA CHỌN VÀ HẬU QUẢ
+Tổng hợp các lựa chọn quan trọng, chỉ số bị ảnh hưởng, sự kiện được mở khóa và ending có liên quan.
+
+### PHẦN 8 – DANH SÁCH TÍNH NĂNG CẦN CÓ TRONG GAME
+Phân loại rõ:
+- Tính năng đã có trong project.
+- Tính năng cần tận dụng.
+- Tính năng cần bổ sung để hỗ trợ cốt truyện.
+
+---
+
+## XV. YÊU CẦU ĐẶC BIỆT KHI LÀM VIỆC VỚI PROJECT
+
+Nếu có file project game được cung cấp, hãy đọc và phân tích cấu trúc, tính năng, hệ thống nhân vật, nhiệm vụ, ứng dụng và các cơ chế hiện có trước khi viết nội dung cuối cùng.
+
+Cần tuân thủ:
+
+- Giữ nguyên các tính năng cũ đang hoạt động.
+- Không tự ý loại bỏ cơ chế hiện có.
+- Không tạo ra các sự kiện không thể tích hợp với gameplay.
+- Tận dụng những hệ thống đã có như máy tính ảo, ChatGPT, Zalo, hệ thống bài thi, tiền, gói Premium và lưu tiến trình.
+- Nếu cần thêm tính năng, phải nêu rõ lý do và chức năng.
+- Không viết code.
+- Không sửa đổi file project.
+- Không tự ý thay đổi thiết kế đã được thống nhất.
+
+Nếu chưa có file project, hãy xây dựng cốt truyện dựa trên toàn bộ yêu cầu trong prompt và đánh dấu những tính năng cần kiểm tra khi có project.
+
+---
+
+## XVI. KẾT LUẬN VÀ ĐỊNH HƯỚNG CUỐI CÙNG
+
+Mục tiêu của LIFE CHAPTERS không phải là khiến người chơi sợ AI, cũng không phải khuyến khích người chơi ngừng sử dụng AI.
+
+Mục tiêu là để người chơi tự trải nghiệm và nhận ra rằng:
+
+- Công nghệ có thể giúp con người tiến xa hơn.
+- Nhưng công nghệ không thể thay thế hoàn toàn tư duy và trách nhiệm của con người.
+- Một câu trả lời đúng không có nghĩa là người dùng đã hiểu.
+- Một công cụ mạnh không có nghĩa là người dùng biết sử dụng nó.
+- Sử dụng AI tốt là biết đặt câu hỏi, kiểm tra, chọn lọc và tự đưa ra quyết định.
+- Con người phải là người làm chủ công nghệ, không phải người phụ thuộc vào công nghệ.
+
+**Hãy xây dựng LIFE CHAPTERS thành một hành trình trưởng thành thực sự, nơi mỗi lựa chọn đều có ý nghĩa, mỗi nhân vật đều có câu chuyện riêng và mỗi kết thúc đều khiến người chơi suy ngẫm về cách mình sử dụng AI trong cuộc sống.**
+
+Ưu tiên hàng đầu là chất lượng cốt truyện, chiều sâu nhân vật, tính liên kết giữa các chương và sức hấp dẫn đối với người chơi trẻ tuổi.
+
+
+
