@@ -105,7 +105,8 @@ export function createUI({ hasSave, getSaveInfo, onContinue, onReset, onNewGame,
   };
   let pendingGrade = 10;
 
-  const hasUnlockedHandbook = () => Object.keys(getEndings()).length > 0;
+  // Tạm mở khóa Cẩm nang để test trước nội dung (mặc định: Object.keys(getEndings()).length > 0)
+  const hasUnlockedHandbook = () => true;
 
   function refreshHandbookLock() {
     const btn = document.querySelector('[data-action="handbook"]');

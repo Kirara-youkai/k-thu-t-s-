@@ -6,8 +6,8 @@ import { getMusicOutput } from './audio.js';
 
 const BASE = '/music/';
 const FALLBACK = {
-  home: [{ file: 'nha.mp3', title: 'ở nhà', artist: 'claude' }],
-  school: [{ file: 'truonghoc.mp3', title: 'trường học', artist: 'claude' }],
+  home: [{ file: 'nha.mp3', title: 'Home', artist: 'Toby Fox' }],
+  school: [{ file: 'truonghoc.mp3', title: 'Shop', artist: 'Toby Fox' }],
 };
 const FADE = 0.9;       // giây mờ dần khi đổi bài
 const CARD_MS = 5200;   // đĩa nhạc hiện bao lâu
@@ -31,7 +31,7 @@ const nameEl = card.querySelector('.mc-name');
 let cardTimer = 0, cardHideTimer = 0;
 
 function showCard(track) {
-  nameEl.textContent = titleOf(track) + ' - by: ' + (track.artist || 'claude');
+  nameEl.textContent = titleOf(track) + ' - by: ' + (track.artist || 'Toby Fox');
   clearTimeout(cardTimer); clearTimeout(cardHideTimer);
   card.hidden = false;
   card.classList.remove('on');
